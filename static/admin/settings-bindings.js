@@ -47,6 +47,8 @@ export function bindGeneralForm(ctx) {
           versionRetention: Number($("general-history").value),
           trashRetentionDays: Number($("general-trash-days").value),
           auditRetentionDays: Number($("general-audit-days").value),
+          maxConnections: Number($("general-connections").value),
+          maxDocuments: Number($("general-documents").value),
           maxDocumentSessions: Number($("general-document-sessions").value),
         }),
       );

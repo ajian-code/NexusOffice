@@ -9,7 +9,7 @@
   padding: clamp(30px, 4vw, 80px);
   background: #d9d9ff url("../../sky.svg") center / cover;
 }
-.sign-in-brand { display: flex; align-items: center; gap: 10px; color: #22244f; }
+.sign-in-brand { display: inline-flex; align-items: center; gap: 10px; color: #22244f; text-decoration: none; }
 .sign-in-brand .brand-wordmark { font-size: 20px; }
 .sign-in-form { width: min(340px, 80%); place-self: center; padding: 48px 0; }
 .sign-in-form h1 { font-size: 22px; letter-spacing: -.02em; }

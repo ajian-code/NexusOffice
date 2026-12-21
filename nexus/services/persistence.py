@@ -12,6 +12,8 @@ from nexus.services.catalog import external_config, owned_file
 from nexus.services.fidelity import faithful_save
 from nexus.services.locks import current_lock, lock_conflict, wopi_session
 
+RECENT_SAVE_LIMIT = 20
+
 
 @contextmanager
 def stage_managed(runtime, row, payload, ext, digest):
@@ -89,7 +91,7 @@ def save_document(runtime, request, file_id, payload, ext, limit, save_request_i
                         changed,
                         size,
                         save_request_id,
-                        json.dumps(receipts[-limits.MAX_CONNECTIONS :]),
+                        json.dumps(receipts[-RECENT_SAVE_LIMIT :]),
                         file_id,
                     ),
                 )

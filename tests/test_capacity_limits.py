@@ -8,6 +8,63 @@ from tests.support import ServiceCase, pptx
 
 
 class Tests(ServiceCase):
+    def test_general_limits_apply_to_new_grants_and_launches_without_kicking_editors(self):
+        admin = self.administrator()
+        settings = "/api/v1/admin/settings"
+        first, second = self.upload(), self.upload(pptx("second"))
+        _, ticket = self.grant(first)
+        active = self.wopi(self.browser(ticket), first)
+        _, pending = self.grant(second)
+        browser = self.browser(pending)
+
+        def update(connections, documents, per_file):
+            values = {
+                "maxConnections": connections,
+                "maxDocuments": documents,
+                "maxDocumentSessions": per_file,
+            }
+            response = self.client.post(settings + "/general", headers=admin, json=values)
+            self.assertEqual(response.status_code, 200)
+            stored = self.client.get(settings, headers=admin).json()["general"]
+            self.assertEqual({key: stored[key] for key in values}, values)
+            status = self.client.get("/api/v1/admin/status", headers=admin).json()
+            self.assertEqual(
+                status["capacity"],
+                {
+                    "sessions": connections,
+                    "documents": documents,
+                    "perDocument": per_file,
+                },
+            )
+
+        update(1, 2, 1)
+        self.assertEqual(self.client.get(active).status_code, 200)
+        launch = "/api/v1/embed/session"
+        self.assertEqual(self.client.post(launch, headers=browser).status_code, 503)
+        update(3, 1, 1)
+        self.assertEqual(self.client.post(launch, headers=browser).status_code, 503)
+        body = {
+            "mode": "view",
+            "userId": "bob",
+            "displayName": "Bob",
+            "parentOrigin": "https://alpha.example",
+        }
+        path = f"/api/v1/files/{first}/grants"
+        self.assertEqual(self.client.post(path, headers=self.alpha, json=body).status_code, 429)
+        update(3, 2, 2)
+        self.assertEqual(self.client.post(launch, headers=browser).status_code, 200)
+        self.assertEqual(self.client.post(path, headers=self.alpha, json=body).status_code, 201)
+        self.assertEqual(self.client.post(path, headers=self.alpha, json=body).status_code, 503)
+
+    def test_invalid_capacity_settings_are_rejected(self):
+        admin = self.administrator()
+        for field in ("maxConnections", "maxDocuments", "maxDocumentSessions"):
+            for value in (0, -1, 1.5, True):
+                result = self.client.post(
+                    "/api/v1/admin/settings/general", headers=admin, json={field: value}
+                )
+                self.assertEqual(result.status_code, 422, (field, value))
+
     def test_document_capacity_reserves_atomically_and_releases_on_revoke(self):
         file_id = self.upload()
         with closing(self.runtime.database()) as db, db:

@@ -58,8 +58,7 @@ async function startWorkspace(ctx) {
       return;
     }
     $("workspace").classList.add("nas-only");
-    $("home-link").href = "/workspace/nas";
-    $("home-link").onclick = null;
+    $("home-link").href = $("editor-home").href = "/workspace/nas";
     $("logout").title = "退出 NAS 登录";
   } else {
     $("admin-link").hidden = false;

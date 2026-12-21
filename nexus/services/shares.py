@@ -129,7 +129,7 @@ def issue(runtime, request, db, link, file, session, mode, name):
             name, user_id = account["username"], nas_id(account)
     if not client_config(runtime, file["tenant"], db):
         raise HTTPException(404, "SHARE_EXPIRED")
-    limits.check_sessions(db, file["tenant"], grant_id, file["id"], settings["maxDocumentSessions"])
+    limits.check_sessions(db, file["tenant"], grant_id, file["id"], settings)
     db.execute(
         "INSERT INTO grants (id,tenant,file_id,mode,user_id,user_name,expires,ticket_hash,"
         "ticket_expires,allow_download,allow_copy,parent_origin,service_origin,nas_session,share_id)"

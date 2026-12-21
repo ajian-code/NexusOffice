@@ -55,9 +55,11 @@
                 max="3650"
                 required
               />
-              <label for="general-document-sessions"
-                >单文稿连接上限（1–20，包含预览及多标签页）</label
-              >
+              <label for="general-connections">全平台连接上限</label>
+              <input id="general-connections" type="number" min="1" required />
+              <label for="general-documents">同时在线文稿上限</label>
+              <input id="general-documents" type="number" min="1" required />
+              <label for="general-document-sessions">单文稿连接上限（1–20）</label>
               <input
                 id="general-document-sessions"
                 type="number"
@@ -65,7 +67,7 @@
                 max="20"
                 required
               />
-              <p>整个编辑服务最多 20 个连接、10 份同时打开的文稿。</p>
+              <p>预览和多标签页均占用连接。保存后立即对新连接生效，已在线的用户不受影响。</p>
               <p id="general-error" class="error" role="alert" hidden></p>
               <div class="settings-actions">
                 <button id="general-save" class="primary" type="submit">

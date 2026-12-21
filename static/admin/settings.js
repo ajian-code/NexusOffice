@@ -86,6 +86,8 @@ async function refreshSettings(ctx) {
   $("general-history").value = data.general.versionRetention;
   $("general-trash-days").value = data.general.trashRetentionDays;
   $("general-audit-days").value = data.general.auditRetentionDays;
+  $("general-connections").value = data.general.maxConnections;
+  $("general-documents").value = data.general.maxDocuments;
   $("general-document-sessions").value = data.general.maxDocumentSessions;
   storageSummary(ctx, data);
   populateConnections(ctx, data);

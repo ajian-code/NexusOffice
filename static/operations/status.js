@@ -37,6 +37,7 @@ async function status(ctx) {
       ["存储对象", data.storedObjects],
       ["托管内容", formatBytes(data.storageBytes)],
       ["占用及预留连接", data.reservedSessions + " / " + data.capacity.sessions],
+      ["同时在线文稿上限", data.capacity.documents],
       ["单文稿连接上限", data.capacity.perDocument],
     ]) {
       const pair = document.createElement("div");

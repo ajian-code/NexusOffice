@@ -232,6 +232,7 @@ body:not(.embed) .toolbar { height: 60px; padding: 0 18px 0 8px; }
 #group-back .icon { transform: rotate(180deg); width: 20px; height: 20px; }
 .document-heading { gap: 4px; }
 .editor-brand {
+  color: inherit; text-decoration: none;
   display: flex;
   align-items: center;
   gap: 6px;

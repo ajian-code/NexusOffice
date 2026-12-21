@@ -11,6 +11,7 @@ from nexus.object_store import ObjectStore
 def snapshot(database, storage):
     now = time.time()
     with closing(database()) as db:
+        settings = storage.settings.general(db)
         active = db.execute(
             "SELECT COUNT(DISTINCT grants.id), COUNT(DISTINCT grants.file_id) FROM sessions "
             "JOIN grants ON sessions.grant_id=grants.id WHERE grants.revoked=0 AND "
@@ -36,9 +37,9 @@ def snapshot(database, storage):
             "activeDocuments": active[1],
             "reservedSessions": len(limits.occupied(db)),
             "capacity": {
-                "sessions": limits.MAX_CONNECTIONS,
-                "documents": limits.MAX_DOCUMENTS,
-                "perDocument": storage.settings.general(db)["maxDocumentSessions"],
+                "sessions": settings["maxConnections"],
+                "documents": settings["maxDocuments"],
+                "perDocument": settings["maxDocumentSessions"],
             },
             "diskFreeBytes": shutil.disk_usage(storage.directory).free,
             "checkedAt": now,

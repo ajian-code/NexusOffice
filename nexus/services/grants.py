@@ -44,9 +44,7 @@ def create_grant(runtime: Runtime, request: Request, file_id: str, body: GrantRe
             raise HTTPException(403, "BUSINESS_AUTH_REQUIRED")
         if body.mode == "edit" and (not summary(runtime, file)["canEdit"]):
             raise HTTPException(403, "EXTERNAL_READ_ONLY")
-        limits.check_sessions(
-            db, tenant, grant_id, file_id, runtime.preferences.general(db)["maxDocumentSessions"]
-        )
+        limits.check_sessions(db, tenant, grant_id, file_id, runtime.preferences.general(db))
         db.execute("DELETE FROM sessions WHERE expires<=?", (time.time() - LOCK_SECONDS,))
         db.execute("DELETE FROM grants WHERE expires<=?", (time.time() - LOCK_SECONDS,))
         db.execute(

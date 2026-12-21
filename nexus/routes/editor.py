@@ -59,7 +59,7 @@ async def launch(request: Request, *, runtime: RuntimeDependency):
                 active["tenant"],
                 active["id"],
                 active["file_id"],
-                runtime.preferences.general(db)["maxDocumentSessions"],
+                runtime.preferences.general(db),
             )
             db.execute("UPDATE grants SET ticket_expires=0 WHERE id=?", (active["id"],))
             release_unused_lock(db, active["file_id"])

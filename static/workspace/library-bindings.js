@@ -1,11 +1,16 @@
 import { $ } from "../ui.js";
 export function bindHomeLink(ctx) {
   $("group-back").onclick = () => ctx.library.goHome();
-  $("home-link").onclick = async (event) => {
-    if (!ctx.state.current) return;
+  if (ctx.state.embedded && window.parent !== window) {
+    $("editor-home").target = "_blank";
+    return;
+  }
+  $("home-link").onclick = $("editor-home").onclick = async (event) => {
+    if (!ctx.state.current || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
+    const home = event.currentTarget.href;
     try {
-      if (await ctx.session.close()) location.assign("/workspace");
+      if (await ctx.session.close()) location.assign(home);
     } catch (error) {
       ctx.view.notice(error.message);
     }

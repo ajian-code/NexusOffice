@@ -14,6 +14,8 @@ class GeneralSettings(BaseModel):
     versionRetention: int = Field(default=20, ge=2, le=200, strict=True)
     trashRetentionDays: int = Field(default=30, ge=1, le=365, strict=True)
     auditRetentionDays: int = Field(default=90, ge=7, le=3650, strict=True)
+    maxConnections: int = Field(default=20, ge=1, strict=True)
+    maxDocuments: int = Field(default=10, ge=1, strict=True)
     maxDocumentSessions: int = Field(default=5, ge=1, le=20, strict=True)
 
 

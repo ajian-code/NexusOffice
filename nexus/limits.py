@@ -5,8 +5,6 @@ from contextlib import closing
 
 from fastapi import HTTPException
 
-MAX_CONNECTIONS = 20
-MAX_DOCUMENTS = 10
 SESSION_IDLE_SECONDS = 120
 
 
@@ -64,15 +62,15 @@ def check_storage(db, client_id):
         raise HTTPException(409, "STORAGE_QUOTA_EXCEEDED")
 
 
-def check_sessions(db, client_id, grant_id, file_id, document_limit=5):
+def check_sessions(db, client_id, grant_id, file_id, settings):
     active = occupied(db)
     others = [row for row in active if row["id"] != grant_id]
-    if len(others) >= MAX_CONNECTIONS or (
-        file_id not in {row["file_id"] for row in others}
-        and len({row["file_id"] for row in others}) >= MAX_DOCUMENTS
+    documents = {row["file_id"] for row in others}
+    if len(others) >= settings["maxConnections"] or (
+        file_id not in documents and len(documents) >= settings["maxDocuments"]
     ):
         raise HTTPException(503, "EDITOR_CAPACITY_EXCEEDED", headers={"Retry-After": "15"})
-    if sum(row["file_id"] == file_id for row in others) >= document_limit:
+    if sum(row["file_id"] == file_id for row in others) >= settings["maxDocumentSessions"]:
         raise HTTPException(429, "DOCUMENT_CAPACITY_EXCEEDED", headers={"Retry-After": "15"})
     maximum = db.execute("SELECT max_sessions FROM clients WHERE id=?", (client_id,)).fetchone()[0]
     own = sum(row["tenant"] == client_id for row in others)

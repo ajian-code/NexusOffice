@@ -126,7 +126,7 @@ def issue(runtime, request, db, row, config, session, mode):
         row["tenant"],
         grant_id,
         row["id"],
-        runtime.preferences.general(db)["maxDocumentSessions"],
+        runtime.preferences.general(db),
     )
     db.execute(
         "INSERT INTO grants (id,tenant,file_id,mode,user_id,user_name,expires,ticket_expires,"
