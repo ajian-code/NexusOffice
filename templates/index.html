@@ -78,6 +78,18 @@
     {% include 'index/rename-dialog.html' %}
     {% include 'index/history-dialog.html' %}
     {% include 'index/file-action-dialog.html' %}
+    <dialog id="leave-dialog" aria-labelledby="leave-title">
+      <form method="dialog">
+        <h2 id="leave-title">保存修改吗？</h2>
+        <p id="leave-file"></p>
+        <p>放弃后，未保存的修改可能丢失。已同步的内容不会回滚。</p>
+        <div class="dialog-actions">
+          <button value="cancel" class="secondary" autofocus>取消</button>
+          <button value="discard" class="text-button danger">放弃修改</button>
+          <button value="save" class="primary">保存并继续</button>
+        </div>
+      </form>
+    </dialog>
     {% include 'index/delete-dialog.html' %}
   </body>
 </html>

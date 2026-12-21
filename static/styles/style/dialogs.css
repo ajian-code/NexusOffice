@@ -1,3 +1,5 @@
+#leave-file { overflow-wrap: anywhere; }
+#leave-dialog .dialog-actions { flex-wrap: wrap; }
 @media (max-width: 760px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);

@@ -77,7 +77,6 @@ async function openFile(ctx, file, nextMode, initialContext) {
   if (!ctx.state.embedded && file.source === "external" && nextMode === "edit")
     throw new Error("请从所属业务系统授权后编辑此文稿。");
   return transition(ctx, async () => {
-    await releaseSession(ctx);
     resetView(ctx, file, nextMode);
     try {
       await launchView(ctx, file, initialContext);
@@ -91,12 +90,21 @@ async function openFile(ctx, file, nextMode, initialContext) {
 
 async function close(ctx, requestId) {
   return transition(ctx, async () => {
-    await releaseSession(ctx);
     if (ctx.state.embedded && requestId) {
       sessionStorage.removeItem(ctx.state.storageKey);
       ctx.transport.notifyParent("closed", { requestId });
     }
     clearDocument(ctx);
+  });
+}
+
+function leaveChoice(file) {
+  const dialog = $("leave-dialog");
+  $("leave-file").textContent = file.name;
+  dialog.returnValue = "cancel";
+  return new Promise(resolve => {
+    dialog.onclose = () => resolve(dialog.returnValue);
+    dialog.showModal();
   });
 }
 
@@ -108,7 +116,26 @@ async function transition(ctx, operation) {
   if (ctx.state.loaded) editor.inert = true;
   ctx.view.controls();
   try {
-    await ctx.saving.saveBeforeLeaving();
+    const state = ctx.state;
+    const interactive = !state.embedded && state.current && state.mode === "edit";
+    let ask = interactive && (state.dirty || state.unconfirmed || state.context?.saveError);
+    // The server may see a pending write before the editor reports it.
+    if (!ask) {
+      try {
+        await ctx.saving.saveBeforeLeaving();
+        await releaseSession(ctx);
+      } catch (error) {
+        if (!interactive || !["SAVE_UNCONFIRMED", "EDITOR_LOCK_MISMATCH"].includes(error.code))
+          throw error;
+        ask = true;
+      }
+    }
+    if (ask) {
+      const choice = await leaveChoice(state.current);
+      if (choice === "save") await ctx.saving.saveBeforeLeaving();
+      else if (choice !== "discard") return false;
+      await releaseSession(ctx, choice === "discard");
+    }
     await operation();
     return true;
   } finally {
@@ -130,14 +157,15 @@ function openFailed(ctx, message, code) {
   ctx.transport.notifyParent("error", { message, code, stage: "open" });
 }
 
-async function releaseSession(ctx) {
+async function releaseSession(ctx, discard = false) {
+  const query = discard ? "?discardPending=true" : "";
   if (
     !ctx.state.embedded && !ctx.state.nasOnly &&
     ctx.state.context?.grantId &&
     ctx.state.current
   )
     await ctx.transport.api(
-      `/files/${ctx.state.current.id}/grants/${ctx.state.context.grantId}`,
+      `/files/${ctx.state.current.id}/grants/${ctx.state.context.grantId}${query}`,
       { method: "DELETE" },
       ctx.state.workspaceAuth,
     );
@@ -145,7 +173,7 @@ async function releaseSession(ctx) {
     const token = ctx.state.auth;
     for (let attempt = 0; ; attempt++) {
       try {
-        await ctx.transport.api("/embed/session", { method: "DELETE" });
+        await ctx.transport.api("/embed/session" + query, { method: "DELETE" });
         break;
       } catch (error) {
         if (!ctx.state.nasOnly || error.code !== "SAVE_IN_PROGRESS" || attempt >= 5) throw error;

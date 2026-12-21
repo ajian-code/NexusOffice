@@ -119,7 +119,7 @@ class NasLoginTests(ServiceCase):
         _, second, peer = self.document("bob")
         self.assertEqual(file["id"], second["id"])
         wopi = self.wopi(browser, file["id"])
-        self.wopi(peer, file["id"])
+        other = self.wopi(peer, file["id"])
         self.lock_file(wopi)
         with patch("nexus.nas_shares.access") as access, patch("nexus.nas.write") as write:
             access.return_value.__enter__.return_value.writable.return_value = False
@@ -129,6 +129,9 @@ class NasLoginTests(ServiceCase):
         url = API + "/embed/recovery/download"
         self.assertEqual(self.client.get(url, headers=browser).content, self.after)
         self.assertGreaterEqual(self.client.get(url, headers=peer).status_code, 400)
+        result = self.client.delete(API + "/embed/session?discardPending=true", headers=browser)
+        self.assertEqual(result.status_code, 204)
+        self.assertEqual([self.client.get(p).status_code for p in (wopi, other)], [401, 200])
 
     def configure_team(self):
         body = {

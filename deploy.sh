@@ -115,8 +115,10 @@ while read -r service id state; do
     *) continue ;;
   esac
   if [[ "$service" != oo && "$state" == running ]]; then
-    docker exec "$id" python -Bc "from pathlib import Path; from nexus.database import connect_database; from nexus.database_switch import check_idle; import sys; sys.exit(0 if check_idle(connect_database(Path('/data'))) else 1)" \
-      || fail '服务仍有编辑、锁或保存异常，或检查失败。请先确认保存并退出编辑页。'
+    if ! docker exec "$id" python -Bc "from pathlib import Path; from nexus.database import connect_database; from nexus.database_switch import check_idle; import sys; sys.exit(0 if check_idle(connect_database(Path('/data'))) else 1)"; then
+      [[ "$service" == server ]] || fail '无法确认旧版服务空闲，请先确认保存并退出编辑页再迁移。'
+      printf '警告：无法确认服务空闲，将继续部署。服务重建可能中断编辑，未保存的修改可能丢失。\n' >&2
+    fi
   fi
 done <<< "$containers"
 if ((${#previous[@]})); then

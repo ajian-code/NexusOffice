@@ -11,7 +11,7 @@ export function bindModeSwitch(ctx) {
           ctx.transport.notifyParent("modeRequested", { requestedMode: nextMode });
         return;
       }
-      const change = ctx.state.mode === "edit"
+      const change = ctx.state.mode === "edit" && !ctx.state.dirty && !ctx.state.unconfirmed
         ? switchWorkspaceMode(ctx, nextMode)
         : ctx.session.openFile(ctx.state.current, nextMode);
       change.catch((error) => ctx.view.notice(error.message));
@@ -128,23 +128,25 @@ export function bindDelete(ctx) {
       ctx.state.current.source === "external"
         ? "记录移入回收站，原文件保留；授权撤销。"
         : "移入回收站后，已有授权将撤销。";
-    $("delete-effect").textContent += " 正在编辑的文稿不能删除，请先保存并返回文稿列表。";
+    $("delete-dialog").returnValue = "cancel";
     $("delete-dialog").showModal();
   };
 }
 
 export function bindDeleteDialog(ctx) {
   $("delete-dialog").addEventListener("close", async () => {
-    if ($("delete-dialog").returnValue !== "delete") return;
+    if ($("delete-dialog").returnValue !== "delete" || ctx.state.busy) return;
+    const file = ctx.state.current;
     try {
+      if (ctx.state.mode === "edit" && !(await ctx.session.close())) return;
       ctx.state.busy = true;
       ctx.view.controls();
       await ctx.transport.api(
-        `/files/${ctx.state.current.id}`,
+        `/files/${file.id}`,
         { method: "DELETE" },
         ctx.state.workspaceAuth,
       );
-      ctx.session.documentDeleted();
+      if (ctx.state.current) ctx.session.documentDeleted();
       $("loading-overlay").hidden = true;
       await ctx.library.refreshFiles();
     } catch (error) {

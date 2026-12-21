@@ -321,3 +321,26 @@ test("NAS close keeps the document open on a write failure", async (t) => {
   assert.equal(ctx.state.ownsSession, true);
   assert.equal(ctx.state.current.id, "old");
 });
+
+for (const choice of ["save", "discard", "cancel"]) {
+  test("workspace leave choice: " + choice, async t => {
+    const { ctx, calls, editor } = harness(t);
+    ctx.state.mode = "edit";
+    const dialog = document.getElementById("leave-dialog");
+    dialog.showModal = () => {
+      dialog.returnValue = choice;
+      dialog.onclose();
+    };
+    assert.equal(await ctx.session.close(), choice !== "cancel");
+    if (choice === "cancel") {
+      assert.deepEqual(calls, []);
+      assert.equal(ctx.state.dirty, true);
+      assert.equal(editor.inert, false);
+      return;
+    }
+    assert.equal(calls.includes("save"), choice === "save");
+    const suffix = choice === "discard" ? "?discardPending=true" : "";
+    assert.equal(calls.find(Array.isArray)[0], "/files/old/grants/old-grant" + suffix);
+    assert.equal(ctx.state.current, null);
+  });
+}

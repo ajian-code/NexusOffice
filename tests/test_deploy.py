@@ -50,11 +50,13 @@ class DeploymentTests(unittest.TestCase):
     def calls(self):
         return [json.loads(line) for line in self.commands.read_text().splitlines()]
 
-    def test_active_current_server_stops_redeploy_before_recreation(self):
+    def test_active_current_server_warns_and_continues_to_health_check(self):
         self.environment["DEPLOY_TEST_CONTAINERS"] = "server current running"
         result = self.run_deploy(failure="busy")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertFalse(any("up" in args and "--wait" in args for args in self.calls()))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("继续部署", result.stderr)
+        self.assertTrue(any("up" in args and "--wait" in args for args in self.calls()))
+        self.assertEqual(self.calls()[-1][-5:], ["exec", "-T", "server", "python", "-"])
 
     def copy_bundle_sources(self):
         for name in FILES:

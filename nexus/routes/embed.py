@@ -224,9 +224,12 @@ def close_session(
     *,
     runtime: RuntimeDependency,
     loadId: str | None = Query(None, pattern=r"^[a-f0-9]{64}$"),
+    discardPending: bool = False,
 ):
     with closing(runtime.database()) as db:
         grant = valid_grant(runtime, db, bearer(request), request=request)
+        if discardPending and (loadId or not grant["nas_session"] or grant["share_id"]):
+            raise HTTPException(403, "NAS_LOGIN_REQUIRED")
     file_id = grant["file_id"]
     # Several tabs may leave together. Unlike an interactive close, pagehide cannot retry.
     with runtime.storage.locks.hold(f"forcesave:{file_id}", blocking=bool(loadId)) as acquired:
@@ -236,8 +239,9 @@ def close_session(
             if loadId and not active_load(db, grant["id"], loadId):
                 return Response(status_code=204)
             file = owned_file(runtime, db, grant["tenant"], file_id)
-        save_departing_editor(runtime, file, grant["id"])
-        return expire_session(runtime, request, file_id, loadId)
+        if not discardPending:
+            save_departing_editor(runtime, file, grant["id"])
+        return expire_session(runtime, request, file_id, loadId, discardPending)
 
 
 def active_load(db, grant_id, load_id):
@@ -247,7 +251,7 @@ def active_load(db, grant_id, load_id):
     ).fetchone()
 
 
-def expire_session(runtime, request, file_id, load_id):
+def expire_session(runtime, request, file_id, load_id, discard):
     with runtime.storage.locks.hold(f"file:{file_id}", blocking=False) as available:
         if not available:
             raise HTTPException(409, "SAVE_IN_PROGRESS")
@@ -256,7 +260,8 @@ def expire_session(runtime, request, file_id, load_id):
             row = valid_grant(runtime, db, bearer(request), request=request)
             if load_id and not active_load(db, row["id"], load_id):
                 return Response(status_code=204)
-            ensure_saved(db, row["id"])
+            if not discard:
+                ensure_saved(db, row["id"])
             db.execute(
                 "UPDATE sessions SET expires=MIN(expires, ?) WHERE grant_id=?",
                 (time.time(), row["id"]),
