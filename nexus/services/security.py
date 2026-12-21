@@ -99,6 +99,13 @@ def is_admin_workspace(runtime: Runtime, request: Request, db: sqlite3.Connectio
     return bool(authenticated_workspace(runtime, request, db)["is_admin"])
 
 
+def check_origin(runtime, request):
+    if request.headers.get("x-client-id") or (
+        request.method != "GET" and not workspace_request_origin(runtime.config, request)
+    ):
+        raise HTTPException(403, "INVALID_ORIGIN")
+
+
 def admin_access(runtime: Runtime, request: Request, db: sqlite3.Connection) -> str:
     if request.headers.get("x-client-id"):
         raise HTTPException(403, "ADMIN_REQUIRED")

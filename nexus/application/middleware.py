@@ -112,6 +112,7 @@ async def logged_request(request: Request, call_next):
     tracked = path.startswith(("/api/", "/wopi/")) and (
         response.status_code >= 400
         or request.method in {"POST", "PATCH", "DELETE"}
+        or (request.method == "PUT" and "/shares/" in path)
         or path.endswith("/download")
     )
     if action_is_tracked(request, tracked, response.status_code):

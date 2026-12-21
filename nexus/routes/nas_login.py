@@ -15,11 +15,10 @@ from pydantic import BaseModel, Field
 from nexus import documents, nas, nas_accounts, nas_files, storage_temp
 from nexus.application.runtime import RuntimeDependency
 from nexus.office import extension, media_type, valid_name
-from nexus.origins import workspace_request_origin
 from nexus.services.catalog import forget_file
 from nexus.services.locks import current_lock
 from nexus.services.nas_documents import document_id, register
-from nexus.services.security import admin_access, bearer, digest
+from nexus.services.security import admin_access, bearer, check_origin, digest
 
 router = APIRouter()
 
@@ -33,13 +32,6 @@ class Open(BaseModel):
     path: str = Field(min_length=1, max_length=2048)
     share: str = Field(min_length=64, max_length=64)
     mode: Literal["view", "edit"] = "edit"
-
-
-def check_origin(runtime, request):
-    if request.headers.get("x-client-id") or (
-        request.method != "GET" and not workspace_request_origin(runtime.config, request)
-    ):
-        raise HTTPException(403, "INVALID_ORIGIN")
 
 
 @router.post("/api/v1/auth/nas")

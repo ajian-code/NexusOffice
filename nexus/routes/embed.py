@@ -72,7 +72,12 @@ def exchange(request: Request, body: TicketRequest, *, runtime: RuntimeDependenc
         grant_service_origin(runtime, row, request)
         grant_context(request, db, row)
         name = row["user_name"]
-        if not row["backend_issued"] and name == "访客" and body.display_name:
+        if (
+            not row["backend_issued"]
+            and not row["share_id"]
+            and name == "访客"
+            and body.display_name
+        ):
             name = body.display_name
         db.execute(
             "UPDATE grants SET ticket_hash=NULL, browser_hash=?, user_name=? WHERE id=?",
@@ -89,7 +94,11 @@ def embed_context(request: Request, *, runtime: RuntimeDependency):
         return {
             "file": {
                 **summary(runtime, file),
-                **({"canEdit": row["mode"] == "edit"} if row["nas_session"] else {}),
+                **(
+                    {"canEdit": row["mode"] == "edit"}
+                    if row["nas_session"] or row["share_id"]
+                    else {}
+                ),
             },
             "savedTo": saved_to(db, file),
             "saveRequestId": file["save_request_id"],
@@ -99,6 +108,7 @@ def embed_context(request: Request, *, runtime: RuntimeDependency):
                 if file["kind"] == "external"
                 else None
             ),
+            **({"shared": True} if row["share_id"] else {}),
             "grantId": row["id"],
             "mode": row["mode"],
             "displayName": row["user_name"],

@@ -43,7 +43,7 @@ def check_file_info(request: Request, file_id: str, *, runtime: RuntimeDependenc
         "UserCanNotWriteRelative": True,
         "SupportsRename": False,
         "FileVersionPostMessage": row["kind"] == "managed",
-        "DisableCopy": not bool(row["allow_download"]),
+        "DisableCopy": not bool(row["allow_copy"]),
         "EnableShare": False,
         "EnableOwnerTermination": False,
         "IsAnonymousUser": False,

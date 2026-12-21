@@ -200,6 +200,10 @@ def recovery_id(row):
 
 
 def clear_sessions(db):
+    db.execute(
+        "DELETE FROM share_links WHERE audience='nas' OR file_id IN "
+        "(SELECT id FROM files WHERE kind='nas')"
+    )
     db.execute("UPDATE grants SET revoked=1,browser_hash=NULL WHERE nas_session IS NOT NULL")
     db.execute("DELETE FROM workspaces WHERE nas_credentials IS NOT NULL")
 

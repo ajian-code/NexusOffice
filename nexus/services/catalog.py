@@ -175,6 +175,7 @@ def forget_file(runtime: Runtime, db, file_id: str):
     db.execute(
         "DELETE FROM sessions WHERE grant_id IN (SELECT id FROM grants WHERE file_id=?)", (file_id,)
     )
+    db.execute("DELETE FROM share_links WHERE file_id=?", (file_id,))
     db.execute("DELETE FROM grants WHERE file_id=?", (file_id,))
     db.execute("DELETE FROM file_locks WHERE file_id=?", (file_id,))
     db.execute("DELETE FROM file_versions WHERE file_id=?", (file_id,))

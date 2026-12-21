@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/static/style.css" />
     <link rel="stylesheet" href="/static/documents.css" />
     <link rel="stylesheet" href="/static/office.css" />
+    <link rel="stylesheet" href="/static/shares.css" />
     <link rel="stylesheet" href="/static/workspace.css" />
     {% if section == "nas" %}<link rel="stylesheet" href="/static/nas.css" />{% endif %}
     <script src="/static/app.js" type="module"></script>
@@ -72,6 +73,7 @@
         </section>
       </main>
     </div>
+    {% include 'index/share-dialog.html' %}
     {% include 'index/collaboration-dialog.html' %}
     {% include 'index/rename-dialog.html' %}
     {% include 'index/history-dialog.html' %}

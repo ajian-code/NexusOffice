@@ -112,11 +112,15 @@ def index_file(runtime, db, tenant, file_id, link, name, version, size):
     return db.execute("SELECT * FROM files WHERE id=?", (file_id,)).fetchone()
 
 
+def nas_id(config):
+    return digest(json.dumps(["nas", config["scope"], config["username"]]).encode())
+
+
 def issue(runtime, request, db, row, config, session, mode):
     token = secrets.token_urlsafe(32)
     grant_id = secrets.token_hex(16)
     origin = service_origin(runtime, request)
-    user_id = digest(json.dumps(["nas", config["scope"], config["username"]]).encode())
+    user_id = nas_id(config)
     limits.check_sessions(
         db,
         row["tenant"],

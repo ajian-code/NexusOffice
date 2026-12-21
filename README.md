@@ -2,7 +2,7 @@
 
 NexusOffice 是可自行部署的在线 Office 工作台。它用 ONLYOFFICE Docs 编辑 Word、Excel 和 PowerPoint 文件，用 FastAPI 管理文稿、协作授权、历史版本和保存回执。工作台、编辑器和 API 共用一个端口。
 
-- **在线协作**　新建或上传 DOCX、XLSX、PPTX，邀请他人共同编辑或只读预览。
+- **在线协作**　新建或上传 DOCX、XLSX、PPTX，通过可重复使用的分享链接或一次性邀请共同编辑、只读预览。
 - **文件存储**　默认使用 Docker 数据卷和 SQLite。可连接 SMB、NFS、HTTPS WebDAV、S3 或阿里云 OSS，并将数据库迁移到 PostgreSQL 或 MySQL。
 - **业务接入**　通过 API 为用户签发文档授权，使用浏览器 SDK 嵌入编辑器。
 

@@ -47,7 +47,9 @@ async function refreshEditorContext(ctx) {
     if (ctx.state.auth !== session || ctx.state.current?.id !== fileId) return;
     if (ctx.state.openError && !ctx.state.everLoaded) return;
     if (error.code === "SESSION_EXPIRED" || error.code === "FILE_NOT_FOUND")
-      ctx.session.terminate(error.message);
+      ctx.session.terminate(ctx.state.context?.shared
+        ? "本次分享访问已结束。请重新打开原链接，或联系分享者。"
+        : error.message);
     else {
       ctx.state.connectionFailed = [
         "NETWORK_ERROR",

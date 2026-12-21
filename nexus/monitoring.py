@@ -121,6 +121,7 @@ def housekeeping(database, storage, forget_file, audit):
         )
     with closing(database()) as db, db:
         db.execute("DELETE FROM sessions WHERE expires<=?", (now,))
+        db.execute("DELETE FROM share_links WHERE expires<=?", (now,))
         db.execute("DELETE FROM workspaces WHERE expires<=?", (now,))
         db.execute("DELETE FROM file_locks WHERE expires<=?", (now,))
         db.execute("DELETE FROM admin_login_failures WHERE expires<=?", (now,))

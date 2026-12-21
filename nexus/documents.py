@@ -64,6 +64,7 @@ def hashes(db, file_id):
 
 
 def revoke_document(db, file_id):
+    db.execute("DELETE FROM share_links WHERE file_id=?", (file_id,))
     db.execute(
         "DELETE FROM sessions WHERE grant_id IN (SELECT id FROM grants WHERE file_id=?)", (file_id,)
     )

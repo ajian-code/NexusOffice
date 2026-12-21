@@ -1,0 +1,41 @@
+#share-dialog { width: 490px; }
+:is(#share-dialog, #join-dialog) .dialog-heading { margin-bottom: 6px; }
+:is(#share-dialog, #join-dialog) h2 { display: flex; align-items: center; gap: 10px; }
+#share-title .icon { color: var(--accent); width: 21px; height: 21px; }
+#share-file { margin: 0; overflow-wrap: anywhere; }
+.share-fields { display: grid; gap: 16px; margin-top: 20px; }
+.share-fields label { display: grid; gap: 7px; min-width: 0; font-size: 13px; }
+.share-fields :is(select, input) { width: 100%; min-width: 0; font-size: 14px; }
+.share-fields :is(#share-hint, #share-warning) { margin: -9px 0 0; font-size: 12px; }
+.share-pair { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+.share-modes { grid-template-columns: 1fr 1fr; gap: 8px; }
+.share-modes label { display: flex; align-items: center; justify-content: center; height: 42px;
+  border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.share-modes label:has(:checked) { color: var(--accent); border-color: currentColor; background: var(--soft); }
+.share-modes label:has(:disabled) { opacity: .55; cursor: not-allowed; }
+.share-modes input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); }
+#share-dialog summary { cursor: pointer; line-height: 24px; }
+#share-summary { float: right; color: var(--muted); font-size: 12px; }
+#share-management { margin-top: 16px; }
+.share-flags, .share-submit { display: flex; gap: 12px; flex-wrap: wrap; }
+.share-flags { justify-content: space-between; }
+.share-flags label { display: flex; align-items: center; cursor: pointer; }
+.share-flags input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+#share-create { flex: 1; }
+#share-status { color: var(--accent); }
+#share-url { width: 100%; margin-top: 6px; }
+.share-item { display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+  padding: 13px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.share-item > div { flex: 1 1 210px; display: grid; gap: 4px; }
+.share-item small { font-size: 12px; color: var(--muted); }
+.share-item button { font-size: 13px; padding: 6px 2px; color: var(--accent); }
+.share-item .danger { color: #bc3646; }
+#join-nas { margin: 0; }
+#join-dialog { width: 394px; }
+#join-hint { margin: 12px 0 0; }
+@media (max-width: 520px) {
+  #share-dialog, #join-dialog { padding: 18px; }
+  #share-options .share-pair { grid-template-columns: 1fr; }
+  .share-item > div { flex-basis: 100%; }
+  .share-flags { justify-content: start; }
+}

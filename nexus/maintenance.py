@@ -38,6 +38,7 @@ def backup(directory: Path, output, environment: bytes):
             initialize_database(Path(temporary))
             target.row_factory = sqlite3.Row
             with target:
+                target.execute("DELETE FROM share_links")
                 target.execute("DELETE FROM workspaces")
                 target.execute("DELETE FROM sessions")
                 target.execute("DELETE FROM file_locks")

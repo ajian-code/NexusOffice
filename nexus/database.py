@@ -5,7 +5,7 @@ from contextlib import closing
 from pathlib import Path
 
 from nexus.locking import ResourceLocks
-from nexus.remote_database import Database, current, remote
+from nexus.remote_database import Database, current, ddl, remote
 
 
 def connect_database(data_dir: Path) -> sqlite3.Connection | Database:
@@ -49,6 +49,18 @@ def column_names(db, table):
 
 
 def migrate_columns(db):
+    shares = (
+        "CREATE TABLE IF NOT EXISTS share_links ("
+        "id TEXT PRIMARY KEY, file_id TEXT NOT NULL, owner_id TEXT NOT NULL, "
+        "token_hash TEXT UNIQUE NOT NULL, encrypted_token TEXT NOT NULL, "
+        "audience TEXT NOT NULL, mode TEXT NOT NULL, allow_download INTEGER NOT NULL, "
+        "allow_copy INTEGER NOT NULL, password_hash TEXT, expires REAL, nas_session TEXT)"
+    )
+    db.execute(ddl(shares, db.engine) if isinstance(db, Database) else shares)
+    if "share_id" not in column_names(db, "grants"):
+        db.execute("ALTER TABLE grants ADD COLUMN share_id TEXT")
+    if "allow_copy" not in column_names(db, "grants"):
+        db.execute("ALTER TABLE grants ADD COLUMN allow_copy INTEGER")
     if "nas_credentials" not in column_names(db, "workspaces"):
         db.execute("ALTER TABLE workspaces ADD COLUMN nas_credentials TEXT")
     if "nas_session" not in column_names(db, "grants"):

@@ -33,6 +33,7 @@ def wopi_session(
         (
             "SELECT files.*, grants.mode AS access_mode, grants.user_id, "
             "grants.user_name, grants.allow_download, grants.service_origin, "
+            "COALESCE(grants.allow_copy, grants.allow_download) AS allow_copy, "
             "grants.id AS grant_id, grants.nas_session FROM "
             "files JOIN grants ON files.id=grants.file_id JOIN sessions ON "
             "grants.id=sessions.grant_id WHERE sessions.token_hash=? AND files.id=? "

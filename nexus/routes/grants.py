@@ -102,6 +102,8 @@ def renew_grant(
         ).fetchone()
         if grant is None:
             raise HTTPException(401, "SESSION_EXPIRED")
+        if grant["share_id"]:
+            raise HTTPException(403, "SHARE_REOPEN_REQUIRED")
         if grant["nas_session"]:
             raise HTTPException(403, "NAS_LOGIN_REQUIRED")
         if row["kind"] == "external" and grant["mode"] == "edit":

@@ -134,5 +134,6 @@ def logout(request: Request, *, runtime: RuntimeDependency):
         ).fetchone():
             raise HTTPException(409, "FILE_IN_USE")
         db.execute("UPDATE grants SET revoked=1,browser_hash=NULL WHERE nas_session=?", (key,))
+        db.execute("DELETE FROM share_links WHERE nas_session=?", (key,))
         db.execute("DELETE FROM workspaces WHERE token_hash=?", (key,))
     return Response(status_code=204)

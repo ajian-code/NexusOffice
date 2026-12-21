@@ -55,6 +55,7 @@ def revoke_client_access(db: sqlite3.Connection, tenant: str, keep_workspace: st
         "UPDATE grants SET revoked=1, ticket_hash=NULL, browser_hash=NULL WHERE tenant=?", (tenant,)
     )
     for file_id in file_ids:
+        db.execute("DELETE FROM share_links WHERE file_id=?", (file_id,))
         release_unused_lock(db, file_id)
 
 

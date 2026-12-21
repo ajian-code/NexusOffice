@@ -23,6 +23,7 @@ from nexus.routes import (
     pages,
     previews,
     settings,
+    shares,
     versions,
     wopi,
 )
@@ -62,6 +63,7 @@ def create_app(config=None, *, background_tasks=True):
         pages,
         previews,
         settings,
+        shares,
         versions,
         wopi,
     ):

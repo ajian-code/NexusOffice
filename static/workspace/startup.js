@@ -1,3 +1,4 @@
+import { joinShare } from "./share-links.js";
 import { $, json } from "../ui.js";
 async function guestName() {
   const dialog = $("guest-dialog");
@@ -10,6 +11,7 @@ async function guestName() {
 
 async function start(ctx) {
   if (ctx.state.embedded) {
+    if (ctx.state.grantId === "share") return joinShare(ctx);
     document.body.classList.add("embed");
     const hosted = ctx.state.embedOptions.get("hosted") === "1" && window.parent !== window;
     document.body.classList.toggle("hosted", hosted);

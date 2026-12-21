@@ -44,12 +44,13 @@ function controls(ctx) {
     (ctx.state.hostModeSwitch ?? ctx.state.embedOptions.get("hostModeSwitch") === "1");
   $("mode-switch").hidden = ctx.state.embedded && !hostModeSwitch;
   $("mode-switch").classList.toggle("host-mode-switch", hostModeSwitch);
+  $("share").hidden = ctx.state.embedded || !["managed", "nas"].includes(ctx.state.current?.source);
   $("invite").hidden = ctx.state.nasOnly || ctx.state.embedded || ctx.state.current?.source === "external";
   $("file-menu").hidden = ctx.state.embedded || (ctx.state.current?.source === "nas" && ctx.idle.state === "paused");
   $("download").hidden =
     ctx.idle.state === "paused" ||
     (ctx.state.embedded && !ctx.state.context?.allowDownload);
-  ["view", "edit", "save", "invite", "download"].forEach(
+  ["view", "edit", "save", "invite", "share", "download"].forEach(
     (id) =>
       ($(id).disabled =
         !ctx.state.loaded ||
@@ -132,7 +133,7 @@ function saveStatus(ctx, viewMode) {
                 : ctx.state.current?.saveCount
                   ? savedText(ctx)
                   : globalThis.crypto?.subtle ? "" : ctx.label("Online save only", "仅在线保存");
-  $("save-status").hidden = !$("save-status").textContent;
+  $("save-status").hidden = !$("save-status").textContent || (!!ctx.state.context?.shared && !ctx.state.auth);
 }
 
 function businessAccess(ctx) {

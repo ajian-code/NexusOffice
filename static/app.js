@@ -1,3 +1,4 @@
+import { bindShares } from "./workspace/share-links.js";
 import { bindNasBrowser } from "./nas.js";
 import {
   startWorkspace,
@@ -133,6 +134,7 @@ bindOriginal(ctx);
 bindRecoveryDownload(ctx);
 bindDelete(ctx);
 bindDeleteDialog(ctx);
+bindShares(ctx);
 bindInvite(ctx);
 bindInviteForm(ctx);
 bindCopyInvite(ctx);
