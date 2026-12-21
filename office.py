@@ -15,9 +15,10 @@ from tools.office_proof import verify_downloads
 
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "compose.yaml"
-REPO = "onlyoffice/documentserver"
+UPSTREAM = "onlyoffice/documentserver"
+REPO = f"docker.m.daocloud.io/{UPSTREAM}"
 TAG = r"(?:latest|[0-9]+(?:\.[0-9]+){1,3}(?:-[0-9]+)?)"
-REF = rf"{REPO}:{TAG}@sha256:[a-f0-9]{{64}}"
+REF = rf"{re.escape(REPO)}:{TAG}@sha256:[a-f0-9]{{64}}"
 PIN = re.compile(rf"^    image: ({REF})(?:\n    # previous: ({REF}))?$", re.M)
 COMPOSE = ["docker", "compose", "--project-directory", str(ROOT)]
 LIVE = [*COMPOSE, "-p", "nexus_office", "-f", str(CONFIG)]
@@ -41,12 +42,12 @@ def run(*args, capture=False, env=None):
 def resolve(tag):
     if not re.fullmatch(TAG, tag):
         raise ValueError("请指定 latest 或官方数字版本号")
-    name = f"{REPO}:{tag}"
+    name = f"{UPSTREAM}:{tag}"
     manifest = run("docker", "buildx", "imagetools", "inspect", name, capture=True)
     digest = re.search(r"^Digest:\s+(sha256:[0-9a-f]{64})$", manifest, re.M)
     if not digest:
         raise ValueError("无法确定官方镜像摘要")
-    return name + "@" + digest[1]
+    return f"{REPO}:{tag}@{digest[1]}"
 
 
 def pinned(source, candidate):

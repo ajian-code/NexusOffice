@@ -30,6 +30,15 @@ class UpdateTests(unittest.TestCase):
         self.run.assert_not_called()
         self.run.return_value = "Digest: " + self.image.split("@")[1] + "\n"
         self.assertEqual(office.resolve("latest"), self.image)
+        self.run.assert_called_once_with(
+            "docker",
+            "buildx",
+            "imagetools",
+            "inspect",
+            "onlyoffice/documentserver:latest",
+            capture=True,
+        )
+        self.assertIn("image: docker.m.daocloud.io/onlyoffice/documentserver:latest@", self.new)
         self.run.return_value = "Manifests: missing"
         with self.assertRaises(ValueError):
             office.resolve("10.0")

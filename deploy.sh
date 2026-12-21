@@ -12,13 +12,14 @@ nexus_office 一键部署
 
   --build          显式构建镜像（默认部署也会构建）
   --env-file PATH  使用指定配置文件；相对路径以执行目录为准
-  --registry HOST[/PREFIX]  本次构建的镜像仓库，如 mirror.example.com/dockerhub
+  --registry HOST[/PREFIX]  仅覆盖本次构建的 Python 镜像仓库，如 mirror.example.com/dockerhub
                            不含 https://；保留固定版本与摘要，不修改 Docker 全局配置
   -h, --help       显示帮助
 
 首次执行自动从 .env.example 创建 .env。已有配置及数据卷会保留。
 默认管理员账号为 admin，首次启动随机生成管理密码和编辑器密钥。
-使用固定摘要的 ONLYOFFICE Docs 10.0 镜像。
+默认从 DaoCloud 拉取固定摘要的 Python 和 ONLYOFFICE Docs 10.0 镜像。
+Debian 软件包和 pip 依赖使用清华镜像源。
 需要 Docker 已启动，且 Docker Compose 支持 --wait 和 --wait-timeout。
 HELP
 }

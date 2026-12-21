@@ -149,6 +149,16 @@ class DeploymentTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(sum("build" in call for call in self.calls()), 1)
 
+    def test_default_build_uses_domestic_mirrors_and_checks_hashes(self):
+        source = (PROJECT / "Dockerfile").read_text()
+        self.assertIn("ARG IMAGE_REGISTRY=docker.m.daocloud.io\n", source)
+        self.assertRegex(
+            source, r"FROM \$\{IMAGE_REGISTRY\}/library/python:[^@]+@sha256:[a-f0-9]{64}"
+        )
+        self.assertIn("https://mirrors.tuna.tsinghua.edu.cn", source)
+        self.assertIn("https://pypi.tuna.tsinghua.edu.cn/simple", source)
+        self.assertIn("--require-hashes -r requirements.txt", source)
+
     def test_registry_override_applies_only_to_build_and_preserves_environment(self):
         env = self.root / "production settings.env"
         content = "ADMIN_PASSWORD=custom-secret\n"
@@ -278,7 +288,7 @@ class DeploymentTests(unittest.TestCase):
     def test_official_engine_is_pinned_and_deployment_leaves_other_services_alone(self):
         self.assertRegex(
             (PROJECT / "compose.yaml").read_text(),
-            r"onlyoffice/documentserver:10[.]0@sha256:[a-f0-9]{64}",
+            r"image: docker\.m\.daocloud\.io/onlyoffice/documentserver:10[.]0@sha256:[a-f0-9]{64}",
         )
         self.assertNotIn("CODE_BASE_IMAGE=", (PROJECT / ".env.example").read_text())
         self.assertNotIn("nexus_ppt", (PROJECT / "compose.yaml").read_text())

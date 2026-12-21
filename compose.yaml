@@ -40,7 +40,7 @@ services:
       - /bin/sh
       - -ec
       - python3 -B /opt/prepare-editors.py && exec python3 -B /opt/office-assets.py
-    image: onlyoffice/documentserver:10.0@sha256:ca17889f10b11141cc6441836aebdd2835cf3e1b49681b2fd6e155c94b7850b3
+    image: docker.m.daocloud.io/onlyoffice/documentserver:10.0@sha256:ca17889f10b11141cc6441836aebdd2835cf3e1b49681b2fd6e155c94b7850b3
     ports: ["${OFFICE_PORT:-19061}:80"]
     volumes:
       - ./fonts:/usr/share/fonts/truetype/custom:ro

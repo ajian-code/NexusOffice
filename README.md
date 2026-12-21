@@ -18,6 +18,8 @@ cd NexusOffice
 bash deploy.sh
 ```
 
+直接运行 `bash deploy.sh` 即可。默认从 DaoCloud 拉取固定摘要的 Python 和 ONLYOFFICE 镜像，Debian 软件包和 pip 依赖使用清华镜像源。无需修改 Docker 全局设置或重启 Docker。`--registry` 仅覆盖本次构建的 Python 基础镜像仓库。
+
 Windows 可在项目目录双击 `deploy.cmd`，macOS 也可双击 `deploy.command`。使用部署包时，先完整解压并保留隐藏文件，再运行对应的启动器。
 
 首次启动会从 `.env.example` 生成 `.env`，自动填写管理员密码和编辑器密钥。**请直接运行启动器，保管好生成的 `.env`。** 仓库不含商业字体和预生成缓存。编辑器首次启动会生成资源，可能需要几分钟。
