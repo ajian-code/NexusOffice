@@ -1,0 +1,81 @@
+{% from "office.html" import apps, artwork %}
+{% set section = section|default("home") %}
+{% set app = apps.get(section) %}
+{% set home = section == "home" %}
+{% set heading = app[1] if app else {"home": "工作台", "files": "全部文档", "trash": "回收站", "nas": "NAS 文件"}[section] %}
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ heading }} · nexus office</title>
+    <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/documents.css" />
+    <link rel="stylesheet" href="/static/office.css" />
+    <link rel="stylesheet" href="/static/workspace.css" />
+    {% if section == "nas" %}<link rel="stylesheet" href="/static/nas.css" />{% endif %}
+    <script src="/static/app.js" type="module"></script>
+  </head>
+  <body>
+    <div id="workspace" class="workspace {{ section }}" hidden
+         data-section="{{ section }}" data-format="{{ app[0] if app else '' }}">
+      {% include 'index/library.html' %}
+      <main id="main" class="main">
+        <button
+          id="workspace-navigation"
+          class="secondary mobile-workspace-nav"
+          hidden
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg> nexus office
+        </button>
+        {% include 'index/toolbar.html' %}
+        <div id="business-notice" class="notice" role="status" hidden>
+          第三方文稿仅供预览，请从所属业务系统授权后编辑。
+          <a id="business-link" target="_blank" rel="noopener noreferrer" hidden>前往业务系统编辑</a>
+        </div>
+        <div id="notice" class="notice" role="alert" hidden></div>
+        <div id="local-copies" class="notice" role="status" hidden>
+          <span id="local-copy-text"></span>
+          <select id="local-copy-choice" aria-label="本地副本时间"></select>
+          <button id="local-copy-download" class="secondary" type="button"></button>
+          <button id="local-copy-remove" class="secondary" type="button"></button>
+        </div>
+        <div id="recovery-notice" class="notice" role="status" hidden>
+          <span id="recovery-text">有尚未确认的恢复副本，保留 7 天。</span>
+          <select id="recovery-version" aria-label="恢复副本时间" hidden></select>
+          <button id="recovery-download" class="secondary" type="button">
+            下载恢复副本
+          </button>
+        </div>
+        <section id="stage" class="stage">
+          {% include 'index/document-browser.html' %}
+          <div id="redo-tip" role="status" hidden></div>
+          <div id="idle-notice" class="idle-notice" role="status" hidden>
+            <p id="idle-text"></p>
+            <button id="idle-action" type="button" class="secondary"></button>
+          </div>
+          <iframe
+            id="editor"
+            name="presentation-editor"
+            title="Office 文档预览与编辑"
+            allow="fullscreen; clipboard-read; clipboard-write"
+            hidden
+          ></iframe>
+          <div id="loading-overlay" class="loading-overlay" hidden>
+            <span id="spinner" class="spinner" aria-hidden="true"></span>
+            <p id="loading-text" role="status">正在打开…</p>
+            <button id="retry" class="secondary" hidden>重新打开</button>
+            <button id="source-refresh" class="secondary" type="button" hidden>请求刷新版本</button>
+            <a id="source-business-link" target="_blank" rel="noopener noreferrer" hidden>从业务系统重新打开</a>
+          </div>
+        </section>
+      </main>
+    </div>
+    {% include 'index/collaboration-dialog.html' %}
+    {% include 'index/rename-dialog.html' %}
+    {% include 'index/history-dialog.html' %}
+    {% include 'index/file-action-dialog.html' %}
+    {% include 'index/delete-dialog.html' %}
+  </body>
+</html>

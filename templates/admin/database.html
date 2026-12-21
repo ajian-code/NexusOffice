@@ -1,0 +1,41 @@
+<section id="database-settings" class="settings-panel" hidden>
+  <div class="manager-heading"><h1>数据库</h1></div>
+  <form id="db-form" class="settings-form">
+    <div id="db-current"></div>
+    <fieldset id="db-controls">
+      <div class="db-engines" role="radiogroup" aria-label="数据库类型">
+        <label><input type="radio" name="engine" value="sqlite" checked>内置 SQLite</label>
+        <label><input type="radio" name="engine" value="postgresql">PostgreSQL</label>
+        <label><input type="radio" name="engine" value="mysql">MySQL</label>
+      </div>
+      <fieldset id="db-connection" hidden disabled>
+        <div class="db-pair">
+          <label>服务器地址<input name="host" autocomplete="off" placeholder="IP 或域名" required></label>
+          <label>端口<input name="port" type="number" min="1" max="65535" required></label>
+        </div>
+        <label>数据库名<input name="database" placeholder="已创建的空库" required></label>
+        <div class="db-pair db-login">
+          <label>用户名<input name="username" autocomplete="off" required></label>
+          <label>密码<input name="password" type="password" autocomplete="new-password" required></label>
+        </div>
+        <label class="db-tls"><input name="tls" type="checkbox" checked>使用 TLS 加密连接</label>
+      </fieldset>
+      <div class="db-actions">
+        <output id="db-result" role="status"></output>
+        <button id="db-change" class="secondary" type="button" hidden>更换连接</button>
+        <button id="db-test" class="secondary" type="submit" hidden>测试连接</button>
+        <button id="db-apply" class="primary" type="button" hidden>迁移并启用</button>
+      </div>
+    </fieldset>
+  </form>
+  <dialog id="db-confirm">
+    <form method="dialog">
+      <h2 id="db-question"></h2>
+      <p id="db-summary"></p>
+      <div class="settings-actions">
+        <button value="cancel" class="secondary" autofocus>取消</button>
+        <button value="apply" class="primary">确认迁移</button>
+      </div>
+    </form>
+  </dialog>
+</section>

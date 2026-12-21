@@ -1,0 +1,232 @@
+<section id="errors" class="docs-section">
+          <h2>错误码</h2>
+          <p>
+            JSON 接口失败响应统一为以下格式；HTTP
+            状态码表示错误类别。下载成功返回二进制，删除成功返回空响应。
+          </p>
+          <div class="docs-code">
+            <div class="docs-code-head">JSON · 错误响应</div>
+            <pre><code>{"error": "ORIGIN_NOT_ALLOWED"}</code></pre>
+          </div>
+          <div class="docs-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>HTTP</th>
+                  <th>错误码</th>
+                  <th>处理方式</th>
+                </tr>
+              </thead>
+              <tbody>
+            <tr><td>409</td><td>SAVE_IN_PROGRESS</td><td>正在回存或文稿被占用，暂不能删除文稿、关闭会话、撤销或清理授权。先结束业务数据库事务，等待保存确认后有限重试。</td></tr>
+              <tr><td>409</td><td><code>STORAGE_MANAGED_OBJECT</code></td><td>系统文稿目录受保护，请使用文稿回收站或历史版本接口删除，勿直接操作底层对象。</td></tr>
+                <tr><td>409</td><td><code>STORAGE_CONNECTION_CHANGED</code><br /><code>STORAGE_LOCATION_CHANGED</code></td>
+                  <td>连接被并发修改时刷新后重试；更换类型、Bucket 或目录须使用切换存储。</td></tr>
+                <tr><td>404</td><td><code>STORAGE_CONNECTION_NOT_FOUND</code></td>
+                  <td>指定的存储连接不存在，请刷新配置。</td></tr>
+                <tr><td>502</td><td><code>STORAGE_EXISTING_OBJECT_UNAVAILABLE</code></td>
+                  <td>新配置无法读取或校验抽查的已有对象，原连接保持不变；检查位置和读取权限。</td></tr>
+                <tr>
+                  <td>401</td>
+                  <td>
+                    <code>AUTH_REQUIRED</code><br /><code
+                      >INVALID_CREDENTIALS</code
+                    >
+                  </td>
+                  <td>
+                    检查 Client ID 与 Key、调用方是否停用；轮换后更新后端凭据。
+                  </td>
+                </tr>
+                <tr>
+                  <td>401</td>
+                  <td>
+                    <code>TICKET_EXPIRED</code><br /><code>SESSION_EXPIRED</code
+                    ><br /><code>INVALID_TOKEN</code>
+                  </td>
+                  <td>向业务后端重新取得文稿授权，不重用过期或已兑换票据。</td>
+                </tr>
+                <tr>
+                  <td>403</td>
+                  <td><code>ORIGIN_NOT_ALLOWED</code><br /><code>FRAME_ORIGIN_NOT_ALLOWED</code></td>
+                  <td>核对 parentOrigin 的调用方授权，以及 serviceOrigin 是否为主入口或已启用的私有 IP 入口；关闭内网入口后需重新签发。后者也可能在续期时返回。</td>
+                </tr>
+                <tr>
+                  <td>403</td>
+                  <td>
+                    <code>INVALID_ORIGIN</code><br /><code>BACKEND_ONLY</code>
+                  </td>
+                  <td>检查 Origin 与实际协议、Host、端口是否一致；文稿须从签发入口打开，长期 Key 从业务后端使用。</td>
+                </tr>
+                <tr>
+                  <td>403</td>
+                  <td><code>FILE_ORIGIN_NOT_ALLOWED</code></td>
+                  <td>
+                    在该 Key 的文件接口地址中授权 readUrl / writeUrl 所在
+                    origin。
+                  </td>
+                </tr>
+                <tr>
+                  <td>403</td>
+                  <td>
+                    <code>READ_ONLY</code><br /><code>EXTERNAL_READ_ONLY</code
+                    ><br /><code>DOWNLOAD_DENIED</code>
+                  </td>
+                  <td>使用匹配业务权限的授权；外部文件编辑需要 writeUrl。</td>
+                </tr>
+                <tr>
+                  <td>403</td><td><code>BUSINESS_AUTH_REQUIRED</code></td>
+                  <td>请从所属业务系统取得编辑授权；管理员工作台不能直接编辑或续期外部文稿。</td>
+                </tr>
+                <tr>
+                  <td>502</td><td><code>EXTERNAL_AUTH_REJECTED</code></td>
+                  <td>业务文件接口返回 401/403。重新取得业务授权或刷新回调凭据；保留恢复副本，避免盲目重试。</td>
+                </tr>
+                <tr>
+                  <td>422</td><td><code>CHART_FIDELITY_CONFLICT</code></td>
+                  <td>无法确认图表无损，当前版本未覆盖、外部写接口未调用。保留恢复副本并与原件核对；确认已使用支持工作簿编辑的修复内核；不支持的样式、结构等变化需在 PowerPoint 处理，勿无限重试。</td>
+                </tr>
+                <tr>
+                  <td>502 / 503</td><td><code>CHART_FIDELITY_UNAVAILABLE</code><br /><code>CHART_FIDELITY_BUSY</code></td>
+                  <td>保真转换暂不可用或繁忙，修改尚未保存。检查编辑器服务后有限重试；恢复副本不保证图表和公式完整。</td>
+                </tr>
+                <tr>
+                  <td>404</td>
+                  <td>
+                    <code>FILE_NOT_FOUND</code><br /><code
+                      >GRANT_NOT_FOUND</code
+                    >
+                  </td>
+                  <td>检查 ID 是否属于当前调用方，记录是否已删除。</td>
+                </tr>
+                <tr>
+                  <td>409</td>
+                  <td><code>EXTERNAL_VERSION_CONFLICT</code></td>
+                  <td>打开时通过<a href="#external-refresh">业务版本同步</a>重新授权；保存时先保留并协调恢复副本。历史预览必须提供原指定版本。</td>
+                </tr>
+                <tr>
+                  <td>409</td>
+                  <td><code>EXTERNAL_FILE_BUSY</code></td>
+                  <td>正在保存时重新登记也会立即返回此错误；先结束业务数据库事务，待保存完成后有限重试，避免登记与回调互相等待。更新版本、文件接口、回调凭据或版本策略时，须等待全部有效编辑会话结束（包括暂时断线者）。</td>
+                </tr>
+                <tr>
+                  <td>413</td>
+                  <td><code>FILE_TOO_LARGE</code></td>
+                  <td>缩小文件，或由管理员调整通用设置和代理请求大小限制。</td>
+                </tr>
+                <tr>
+                  <td>422</td>
+                  <td>
+                    <code>INVALID_INPUT</code><br /><code>UNSUPPORTED_FORMAT</code><br />
+                    <code>FORMAT_CHANGE_FORBIDDEN</code><br />
+                    <code>INVALID_DOCX</code><br /><code>INVALID_XLSX</code><br /><code>INVALID_PPTX</code
+                    ><br /><code>INVALID_FILE_URL</code>
+                  </td>
+                  <td>检查字段、origin 格式、文件名和文件内容。更名或重新登记须保留原格式。</td>
+                </tr>
+                <tr>
+                  <td>502</td>
+                  <td><code>EXTERNAL_PROTOCOL_ERROR</code></td>
+                  <td>检查实际字节数、size 及强 ETag 是否符合文件接口约定。</td>
+                </tr>
+                <tr>
+                  <td>502</td>
+                  <td>
+                    <code>EXTERNAL_FILE_UNAVAILABLE</code><br /><code
+                      >STORAGE_UNAVAILABLE</code
+                    >
+                  </td>
+                  <td>
+                    检查文件接口网络、凭据和存储连接；不要将失败显示为已保存。
+                  </td>
+                </tr>
+                <tr>
+                  <td>503</td>
+                  <td>
+                    <code>EDITOR_UNAVAILABLE</code><br /><code
+                      >STORAGE_UNAVAILABLE</code
+                    >
+                  </td>
+                  <td>检查编辑器或存储服务就绪状态，恢复后重试。</td>
+                </tr>
+                <tr>
+                  <td>507</td>
+                  <td><code>RECOVERY_STORAGE_FULL</code><br /><code>RECOVERY_STORAGE_UNAVAILABLE</code></td>
+                  <td>恢复区已满或无法持久化副本，本次不发起业务回存；保留编辑状态并修复存储后重试。</td>
+                </tr>
+                <tr>
+                  <td>404 / 503</td>
+                  <td><code>RECOVERY_NOT_FOUND</code> / <code>RECOVERY_STORAGE_UNAVAILABLE</code></td>
+                  <td>下载时没有未确认副本，或恢复区暂不可读。核对业务版本和副本保留期限；存储异常须先修复。</td>
+                </tr>
+                <tr>
+                  <td>400</td>
+                  <td><code>EXTERNAL_ORIGINAL_UNAVAILABLE</code></td>
+                  <td>外部文件没有托管原件副本，改为下载当前结果。</td>
+                </tr>
+                <tr>
+                  <td>409</td>
+                  <td><code>FILE_IN_USE</code></td>
+                  <td>先保存并结束所有有效编辑会话，再删除文稿或恢复历史。</td>
+                </tr>
+                <tr>
+                  <td>404</td>
+                  <td><code>VERSION_NOT_FOUND</code></td>
+                  <td>历史已清理或不属于该文稿。</td>
+                </tr>
+                <tr>
+                  <td>409</td>
+                  <td><code>VERSION_PROTECTED</code></td>
+                  <td>上传原件及与当前内容相同的版本不能删除，请刷新历史列表。</td>
+                </tr>
+                <tr>
+                  <td>409</td>
+                  <td><code>FILE_NOT_TRASHED</code></td>
+                  <td>只有回收站文稿可以永久删除。</td>
+                </tr>
+                <tr>
+                  <td>409</td>
+                  <td>
+                    <code>FILE_QUOTA_EXCEEDED / STORAGE_QUOTA_EXCEEDED</code>
+                  </td>
+                  <td>清理文稿、历史或回收站，或调整调用方限额。</td>
+                </tr>
+                <tr>
+                  <td>429</td>
+                  <td><code>SESSION_QUOTA_EXCEEDED</code></td>
+                  <td>结束其他会话或调整调用方会话限额。</td>
+                </tr>
+                <tr>
+                  <td>429</td>
+                  <td><code>REQUEST_RATE_LIMITED</code></td>
+                  <td>遵循 Retry-After 秒数后重试。</td>
+                </tr>
+                <tr>
+                  <td>503</td>
+                  <td><code>EDITOR_CAPACITY_EXCEEDED</code></td>
+                  <td>编辑引擎容量已满，稍后重试。</td>
+                </tr>
+                <tr>
+                  <td>503</td>
+                  <td><code>DATABASE_BUSY</code></td>
+                  <td>数据库暂时繁忙，遵循 Retry-After 重试。</td>
+                </tr>
+                <tr>
+                  <td>409</td>
+                  <td><code>SESSION_PAUSED</code></td>
+                  <td>会话已暂停，不能续期；宿主核验权限后重新签发授权。</td>
+                </tr>
+                <tr>
+                  <td>409</td>
+                  <td><code>EDITOR_NOT_OPEN</code></td>
+                  <td>编辑器尚未打开，等待加载完成。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            错误码表涵盖业务接入常见失败。编辑器保存错误还会在嵌入页面显示；文稿锁冲突时
+            WOPI 返回 409 并保持已有锁，调用方不需要自行实现 WOPI 锁协议。
+            <code>SAVE_UNCONFIRMED</code> 是前端保存事件的错误码，不是业务文件接口 HTTP 状态；
+            它表示结果尚未确认，需核验版本及幂等记录，不能直接认定没有写入。处理步骤见<a href="#save-recovery">异常恢复流程</a>。
+          </p>
+        </section>

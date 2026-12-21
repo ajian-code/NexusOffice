@@ -1,0 +1,31 @@
+<section id="renewal" class="docs-section">
+          <h2>续期当前授权</h2>
+          <div class="docs-endpoint">
+            <span class="method post">POST</span
+            ><code>/api/v1/files/{fileId}/grants/{grantId}/renew</code>
+          </div>
+          <p>
+            使用调用方后端 Key 鉴权；管理员工作台会话仅可续期托管文稿或外部预览授权，外部 edit 授权仅接受所属业务后端 Key。JSON 请求体为
+            <code>{"expiresIn":900}</code>，范围 60–28800
+            秒，省略时采用通用设置。成功返回
+            <code>{"id":"授权 ID","expiresAt":1791540000}</code>。
+          </p>
+          <p>
+            只能延长仍有效且未撤销的授权，用户、文稿及读写权限保持不变。
+            新到期时间取原到期时间与“服务端当前时间 + expiresIn”的较大值，不会缩短，也不是在原期限上累加。过期或撤销后返回
+            <code>401 SESSION_EXPIRED</code
+            >。业务后端应再次校验用户登录与文稿权限，并将续期时长限制在业务登录剩余时间内。
+            已暂停会话返回 <code>409 SESSION_PAUSED</code>，需重新签发；嵌入源不再被允许时返回 <code>403 FRAME_ORIGIN_NOT_ALLOWED</code>。
+          </p>
+          <p>
+            嵌入页面正常每 5 秒轮询，发现剩余不超过 120 秒时发送 <code>expiring</code>。
+            宿主须调用自己的业务后端实施续期及失败重试，iframe 不会代为调用业务接口；浏览器授权自身没有续期权限。
+            网络异常可能延迟提醒，业务后端也可按已知 expiresAt 提前续期。
+          </p>
+          <p>
+            页面发现更晚的到期时间且编辑器已加载时，获取新编辑凭据、发送更新指令，再发送 <code>renewed</code>。
+            该事件不是编辑器确认回执，也不表示保存成功；正常续期无需重载文稿。
+            浏览器离线期间，后端若已在有效期内续期，重连后可获取新期限继续操作；若已实际过期则必须重新签发。
+            grant 续期不会更新业务文件接口的 callbackToken 或签名 URL，见<a href="#external">文件接口授权</a>。
+          </p>
+        </section>

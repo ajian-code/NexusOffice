@@ -1,0 +1,76 @@
+<section id="general-settings" class="settings-panel" hidden>
+            <div class="manager-heading"><h1>通用设置</h1></div>
+            <form id="general-form" class="settings-form">
+              <label for="general-upload-limit">单文稿上限（1–200 MB）</label
+              ><input
+                id="general-upload-limit"
+                type="number"
+                required
+                min="1"
+                max="200"
+                step="1"
+              />
+
+              <label for="general-grant-minutes">默认授权（1–480 分钟）</label
+              ><input
+                id="general-grant-minutes"
+                type="number"
+                required
+                min="1"
+                max="480"
+                step="1"
+              />
+
+              <label for="general-admin-hours">新登录有效期（1–24 小时）</label
+              ><input
+                id="general-admin-hours"
+                type="number"
+                required
+                min="1"
+                max="24"
+                step="1"
+              />
+
+              <label for="general-history">历史版本数（含原件）</label
+              ><input
+                id="general-history"
+                type="number"
+                min="2"
+                max="200"
+                required
+              />
+              <label for="general-trash-days">回收站保留天数</label
+              ><input
+                id="general-trash-days"
+                type="number"
+                min="1"
+                max="365"
+                required
+              />
+              <label for="general-audit-days">操作记录保留天数</label
+              ><input
+                id="general-audit-days"
+                type="number"
+                min="7"
+                max="3650"
+                required
+              />
+              <label for="general-document-sessions"
+                >单文稿连接上限（1–20，包含预览及多标签页）</label
+              >
+              <input
+                id="general-document-sessions"
+                type="number"
+                min="1"
+                max="20"
+                required
+              />
+              <p>整个编辑服务最多 20 个连接、10 份同时打开的文稿。</p>
+              <p id="general-error" class="error" role="alert" hidden></p>
+              <div class="settings-actions">
+                <button id="general-save" class="primary" type="submit">
+                  保存设置
+                </button>
+              </div>
+            </form>
+          </section>

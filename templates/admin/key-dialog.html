@@ -1,0 +1,20 @@
+<dialog id="key-dialog" class="key-dialog" aria-labelledby="key-title">
+      <h2 id="key-title">Key 已生成</h2>
+      <p>仅显示一次，保存在后端。</p>
+      <div class="credential-card">
+        <div><span>调用方</span><strong id="issued-name"></strong></div>
+        <div><span>Client ID</span><code id="issued-client"></code></div>
+        <label for="issued-key">API Key</label
+        ><textarea
+          id="issued-key"
+          readonly
+          rows="3"
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea
+        ><button id="copy-key" class="secondary">复制凭据</button>
+      </div>
+      <div class="dialog-actions">
+        <button id="key-saved" class="primary">我已保存</button>
+      </div>
+    </dialog>

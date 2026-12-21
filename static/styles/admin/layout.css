@@ -1,0 +1,255 @@
+.admin-topbar {
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  gap: 20px;
+}
+.admin-brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 15px;
+}
+.admin-topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.admin-topbar nav a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.admin-topbar nav a:hover {
+  color: var(--accent);
+}
+
+.client-manager {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 56px 40px 40px;
+}
+.manager-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.manager-heading h1 {
+  letter-spacing: -0.8px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+.client-count {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--muted);
+  border: 1px solid #d7dde7;
+  border-radius: 6px;
+  padding: 4px 8px;
+  letter-spacing: 0;
+}
+.client-table {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.client-columns,
+.client-row {
+  display: grid;
+  grid-template-columns:
+    42px minmax(0, 1.1fr) minmax(0, 1.25fr) minmax(140px, 0.8fr)
+    200px;
+  align-items: center;
+  gap: 22px;
+  padding: 20px 24px;
+}
+.client-columns {
+  font-size: 11px;
+  color: var(--muted);
+  background: var(--soft);
+  padding-top: 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.client-row + .client-row {
+  border-top: 1px solid var(--line);
+}
+.client-identity {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.client-identity strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.client-identity code,
+.client-origin {
+  font:
+    11px ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  line-height: 1.8;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.client-origin {
+  display: block;
+  color: #516580;
+}
+.client-status {
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.client-status small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.status-badge {
+  color: #387663;
+  background: #eaf4ee;
+  border-radius: 5px;
+  padding: 4px 7px;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.status-badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.status-badge.disabled {
+  color: var(--muted);
+  background: var(--canvas);
+}
+.admin-badge {
+  font-size: 10px;
+  color: var(--accent);
+  margin-left: 8px;
+  font-weight: 400;
+}
+.client-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-content: flex-end;
+}
+.client-actions button {
+  font-size: 11px;
+  padding: 7px;
+}
+.admin-notice {
+  background: #def4eb;
+  color: #166246;
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 13px 16px;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+.admin-notice.error {
+  background: #fff3f2;
+  color: var(--danger);
+}
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-form label:not(:first-child) {
+  margin-top: 10px;
+}
+.admin-form small {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+textarea {
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #d7dde7;
+  border-radius: var(--radius);
+  resize: vertical;
+  line-height: 1.6;
+  min-height: 78px;
+  background: var(--paper);
+}
+textarea:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+textarea:focus {
+  border-color: var(--accent);
+}
+.key-dialog {
+  width: 540px;
+}
+.key-dialog > p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 10px;
+}
+.credential-card {
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 7px;
+  padding: 20px;
+  margin-top: 22px;
+  background: var(--soft);
+}
+.credential-card > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  font-size: 12px;
+  margin-bottom: 13px;
+}
+.credential-card span,
+.credential-card label {
+  color: var(--muted);
+  font-size: 11px;
+}
+.credential-card strong,
+.credential-card code {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.credential-card label {
+  display: block;
+  margin-top: 20px;
+  margin-bottom: 7px;
+}
+.credential-card textarea {
+  font:
+    12px ui-monospace,
+    monospace;
+  line-height: 1.9;
+  resize: none;
+}

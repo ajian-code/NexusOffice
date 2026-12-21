@@ -1,0 +1,23 @@
+<dialog id="rename-dialog" aria-labelledby="rename-title">
+      <form id="rename-form">
+        <div class="dialog-heading">
+          <h2 id="rename-title">重命名</h2>
+          <button
+            type="button"
+            class="close-dialog text-button"
+            aria-label="关闭"
+          >
+            ×
+          </button>
+        </div>
+        <label for="rename-input">文件名称</label
+        ><input id="rename-input" maxlength="200" required />
+        <p id="rename-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary close-dialog">取消</button
+          ><button id="rename-submit" class="primary" type="submit">
+            保存
+          </button>
+        </div>
+      </form>
+    </dialog>

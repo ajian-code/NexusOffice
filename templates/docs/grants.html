@@ -1,0 +1,121 @@
+<section id="grants" class="docs-section">
+          <h2>预览与编辑授权</h2>
+          <p>外部文稿的 edit 授权及续期仅接受所属业务后端的 API Key；管理员工作台只可预览。
+            业务端须先验证用户和文稿权限，详见<a href="#external">调用方自有文稿</a>。</p>
+          <div class="docs-endpoint">
+            <span class="method post">POST</span
+            ><code>/api/v1/files/{fileId}/grants</code>
+          </div>
+          <p>
+            后端使用 Client ID 与 API Key 鉴权，请求体为 JSON，成功返回
+            <code>201</code>。字段如下：
+          </p>
+          <div class="docs-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>字段</th>
+                  <th>类型 / 必填</th>
+                  <th>规则</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>mode</code></td>
+                  <td>string / 是</td>
+                  <td>
+                    <code>view</code> 或 <code>edit</code>。只读授权不能保存。
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>userId</code></td>
+                  <td>string / 是</td>
+                  <td>1–128 字符，来自当前用户的稳定 ID。</td>
+                </tr>
+                <tr>
+                  <td><code>displayName</code></td>
+                  <td>string / 是</td>
+                  <td>1–40 字符，参与者名称。</td>
+                </tr>
+                <tr>
+                  <td><code>parentOrigin</code></td>
+                  <td>string / 是</td>
+                  <td>业务父页面的完整 origin，须已获调用方授权。</td>
+                </tr>
+                <tr>
+                  <td><code>serviceOrigin</code></td>
+                  <td>string / 否</td>
+                  <td>默认使用当前请求的协议、主机和端口。建议业务后端通过浏览器可达的同一入口签发。需要指定其他入口时仅支持私网 IP 或 localhost。</td>
+                </tr>
+                <tr>
+                  <td><code>expiresIn</code></td>
+                  <td>integer / 否</td>
+                  <td>
+                    60–28800 秒。省略时采用控制台的默认授权时长，初始值为 240
+                    分钟。
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>allowDownload</code></td>
+                  <td>boolean / 否</td>
+                  <td>
+                    默认
+                    <code>false</code
+                    >。控制嵌入页面是否可下载当前文件，与编辑权限独立。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            响应的 <code>id</code> 是本次 grant ID，<code>fileId</code> 和 <code>mode</code> 分别标识文稿和访问权限。<code>expiresAt</code>
+            是会话到期时间，单位秒；<code>ticketExpiresIn</code>
+            为一次性票据兑换期限 60 秒；<code>url</code>
+            为前端应加载的完整链接。
+          </p>
+          <p>业务后端可通过内网调用 API，同时返回公网文稿链接；若用户浏览器也需要使用内网入口，签发时显式传入
+            serviceOrigin。不要修改响应 URL 的主机；票据兑换和编辑器消息绑定签发入口，续期不切换入口。
+            从 HTTPS 业务页面嵌入时也必须选择 HTTPS 服务入口，避免混合内容被浏览器阻止。</p>
+          <h3>查询与撤销</h3>
+          <div class="docs-endpoint">
+            <span class="method">GET</span
+            ><code>/api/v1/files/{fileId}/grants</code>
+          </div>
+          <p>
+            返回尚未到 expiresAt 的授权数组，可能包含已撤销项，须检查 revoked；包含
+            <code>id</code
+            >、<code>mode</code>、<code>displayName</code>、<code>userId</code>、<code
+              >expiresAt</code
+            >
+            和 <code>revoked</code>。其中
+            <code>userId</code> 为服务处理后的用户标识，业务侧应自行保存用户与
+            grant ID 的映射。
+          </p>
+          <div class="docs-endpoint">
+            <span class="method delete">DELETE</span
+            ><code>/api/v1/files/{fileId}/grants/{grantId}</code>
+          </div>
+          <div class="docs-code">
+            <div class="docs-code-head">cURL · 撤销一次访问</div>
+            <pre><code>export NEXUS_GRANT_ID="替换为签发响应的 id"
+
+curl --fail-with-body -X DELETE \
+  "$NEXUS_URL/api/v1/files/$NEXUS_FILE_ID/grants/$NEXUS_GRANT_ID" \
+  -H "X-Client-Id: $NEXUS_CLIENT_ID" \
+  -H "Authorization: Bearer $NEXUS_API_KEY"</code></pre>
+          </div>
+          <p>
+            成功返回 <code>204</code>，没有响应体。撤销禁止该授权的后续读取与 WOPI
+            写入；已鉴权受理的回存仍可能完成，其他参与者的有效授权不受单独撤销影响。
+            嵌入页面正常每 5 秒检查授权并关闭失效编辑器；断网时页面获知撤销可能延迟，但服务端仍拒绝新的未授权请求。
+            业务退出、权限变更或主动关闭文稿时，可由业务后端撤销对应授权。
+            正在回存时撤销、关闭会话或清理闲置授权返回 <code>409 SAVE_IN_PROGRESS</code>，不等待回写；业务端先结束自身数据库事务，等待保存确认后有限重试。
+            默认撤销有效编辑授权前，服务会先请求保存编辑器已接收的托管文稿修改，即使还有其他人在线。若不能确认写入，请保留页面并重试。紧急回收权限可在 DELETE 请求加 <code>?discardPending=true</code> 跳过补存，可能丢失未写回内容。只有授权撤销成功后才视为权限已回收。
+            调用方自有文稿须先在宿主等待保存确认，再撤销。撤销接口不会触发外部业务回写。
+            工作台关闭编辑标签页时不主动撤销授权，以免打断最后回存；只读标签页仍尝试撤销。
+          </p>
+          <p>
+            票据只能兑换一次，不能向多人分发同一
+            URL。当前标签页和业务父页面刷新可复用已兑换会话；新标签页、过期或被撤销后需重新签发。预览升级为编辑也需取得新授权。
+          </p>
+        </section>

@@ -1,0 +1,73 @@
+name: nexus_office
+services:
+  server:
+    container_name: ${COMPOSE_PROJECT_NAME}-server
+    restart: unless-stopped
+    build:
+      context: .
+      target: web
+    image: ${OFFICE_WEB_IMAGE:-nexus_office/web:local}
+    environment:
+      APP_ORIGIN: http://127.0.0.1:${OFFICE_PORT:-19061}
+      CODE_PUBLIC_URL: self
+      CODE_INTERNAL_URL: http://editor
+      WOPI_BASE_URL: http://server:8000
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?required}
+      ONLYOFFICE_JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:?required}
+    read_only: true
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    volumes:
+      - document-data:/data
+      - ./static:/service/static:ro
+      - ./templates:/service/templates:ro
+      - ./nexus:/service/nexus:ro
+    depends_on:
+      editor:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 8s
+      start_period: 20s
+      start_interval: 1s
+      retries: 6
+  editor:
+    container_name: ${COMPOSE_PROJECT_NAME}-editor
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - python3 -B /opt/prepare-editors.py && exec python3 -B /opt/office-assets.py
+    image: onlyoffice/documentserver:10.0@sha256:ca17889f10b11141cc6441836aebdd2835cf3e1b49681b2fd6e155c94b7850b3
+    ports: ["${OFFICE_PORT:-19061}:80"]
+    volumes:
+      - ./fonts:/usr/share/fonts/truetype/custom:ro
+      - ./prebuilt:/opt/prebuilt:ro
+      - ./tools/office_assets.py:/opt/office-assets.py:ro
+      - ./tools/prepare_editors.py:/opt/prepare-editors.py:ro
+      - ./onlyoffice:/opt/office-bridge:ro
+      - ./onlyoffice/ds-office.conf:/etc/nginx/includes/ds-office.conf:ro
+    environment:
+      WOPI_ENABLED: 'true'
+      IP_FILTER_RULES: 'allow server; deny all'
+      JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:?required}
+      JWT_ENABLED: 'true'
+    # Font generation restarts Docs and the converter before static assets are ready.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          ! pgrep -f '[/]documentserver-(generate-allfonts|static-gzip)' >/dev/null
+          && grep -Eq '^[[:space:]]*gzip_static on;' /etc/nginx/includes/ds-docservice.conf
+          && curl -fsS http://127.0.0.1/healthcheck | grep -qx true
+      interval: 5s
+      timeout: 5s
+      start_period: 240s
+      start_interval: 1s
+      retries: 10
+    shm_size: 256mb
+    mem_limit: 3g
+volumes:
+  document-data:

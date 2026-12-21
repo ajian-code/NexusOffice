@@ -1,0 +1,68 @@
+<header id="toolbar" class="toolbar" hidden>
+          <div class="document-heading">
+            <span class="editor-brand">
+              <img src="/static/logo.svg" width="30" height="30" alt="" />
+              <span class="brand-wordmark">nexus office</span>
+            </span>
+            <button id="group-back" class="toolbar-icon" type="button" aria-label="返回{{ heading }}" title="返回{{ heading }}">
+              <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#arrow-right"></use></svg>
+            </button>
+            <button id="back" class="toolbar-icon" type="button" title="显示文件列表" aria-label="显示文件列表">
+              <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#file-list"></use></svg>
+            </button>
+            <span id="editor-app" class="app-stamp" aria-hidden="true"></span>
+            <div class="document-name">
+              <h1 id="filename"></h1>
+              <span id="save-status" role="status"></span>
+            </div>
+          </div>
+          <div class="toolbar-actions">
+            <div id="mode-switch" class="mode-switch" aria-label="文稿模式">
+              <button id="view" aria-pressed="true">
+                <svg class="icon" aria-hidden="true">
+                  <use href="/static/icons.svg#eye"></use></svg
+                >预览</button
+              ><button id="edit" aria-pressed="false">
+                <svg class="icon" aria-hidden="true">
+                  <use href="/static/icons.svg#pencil"></use></svg
+                >编辑
+              </button>
+            </div>
+            <button
+              id="participants"
+              class="participants"
+              type="button"
+              popovertarget="participants-panel"
+              aria-label="在线成员"
+              hidden
+            ></button>
+            <section id="participants-panel" class="participants-panel" popover aria-labelledby="participants-title">
+              <h2 id="participants-title"></h2>
+              <ul id="participants-list"></ul>
+            </section>
+            <button id="invite" class="secondary">
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/icons.svg#users"></use></svg
+              >协作
+            </button>
+            <button id="download" class="toolbar-icon">
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/icons.svg#download"></use></svg
+              >下载
+            </button>
+            <button id="save" class="toolbar-icon">
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/icons.svg#save"></use></svg
+              >保存
+            </button>
+            <details id="file-menu" class="file-menu">
+              <summary aria-label="更多操作">•••</summary>
+              <div class="menu">
+                <button id="rename">重命名</button
+                ><button id="history">历史版本</button
+                ><button id="original">下载原文件</button
+                ><button id="delete" class="danger">移入回收站</button>
+              </div>
+            </details>
+          </div>
+        </header>

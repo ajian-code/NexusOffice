@@ -1,0 +1,300 @@
+#storage-settings {
+  max-width: none;
+}
+.storage-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.storage-layout:has(#storage-browser[hidden]) {
+  grid-template-columns: minmax(0, 620px);
+}
+.storage-summary {
+  max-width: 800px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 0 20px;
+  background: var(--paper);
+  margin: 0 0 14px;
+}
+.storage-summary div { display: flex; gap: 14px; padding: 18px 0; align-items: baseline; }
+.storage-summary div + div { border-top: 1px solid var(--line); }
+.storage-summary dt { min-width: 84px; color: var(--muted); }
+.storage-summary dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+.storage-summary a { color: var(--accent); flex-shrink: 0; margin-left: auto; text-decoration: none; }
+.storage-summary a:hover { text-decoration: underline; }
+#storage-options > summary { font-size: 15px; padding: 12px 0; }
+@media (max-width: 620px) {
+  .storage-summary div { display: grid; gap: 6px; }
+  .storage-summary a { margin-left: 0; }
+}
+.storage-connection {
+  min-width: 0;
+}
+.storage-connection .settings-form {
+  padding: 23px 20px;
+}
+.storage-connection .storage-migration {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.storage-layout.configuration-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+.configuration-collapsed .storage-connection {
+  display: none;
+}
+.storage-browser {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  padding: 24px;
+  box-shadow: 0 5px 24px #26313f05;
+}
+.storage-browser-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.storage-browser-heading h2 {
+  font-size: var(--section-size);
+  letter-spacing: -0.4px;
+  margin: 0 0 8px;
+}
+.storage-browser-heading p {
+  color: var(--muted);
+  font:
+    11px ui-monospace,
+    monospace;
+  overflow-wrap: anywhere;
+}
+.storage-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+}
+.storage-heading-actions .text-button {
+  font-size: 11px;
+  padding: 7px 0;
+}
+.storage-heading-actions .status-badge {
+  font-size: 10px;
+}
+.storage-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fafbfd;
+  margin: 22px 0;
+}
+.storage-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 15px 20px;
+}
+.storage-metrics > div + div {
+  border-left: 1px solid var(--line);
+}
+.storage-metrics span {
+  color: var(--muted);
+  font-size: 10px;
+}
+.storage-metrics strong {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.4px;
+}
+.storage-browser-toolbar {
+  display: flex;
+  gap: 8px;
+}
+.storage-browser-toolbar input[type='search'] {
+  width: 100%;
+  min-width: 0;
+  height: var(--button-height);
+  font-size: 12px;
+}
+.storage-browser-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: var(--button-height);
+  padding: 0 13px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.storage-browser-toolbar .icon {
+  width: 15px;
+  height: 15px;
+}
+.storage-filterbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0 13px;
+}
+#storage-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+#storage-breadcrumb button {
+  padding: 5px 0;
+  font-size: 11px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.storage-filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.storage-filters select {
+  height: var(--compact-height);
+  font-size: 12px;
+  padding: 0 30px 0 10px;
+  background-position: right 8px center;
+  max-width: 110px;
+}
+.storage-view-switch {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px;
+}
+.storage-view-switch button {
+  display: grid;
+  place-items: center;
+  height: calc(var(--compact-height) - 6px);
+  width: 26px;
+  padding: 0;
+  color: var(--muted);
+  border-radius: 4px;
+}
+.storage-view-switch button[aria-pressed='true'] {
+  background: #fcf0e9;
+  color: var(--accent);
+}
+.storage-view-switch .icon {
+  width: 14px;
+  height: 14px;
+}
+.storage-file-area {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.storage-folders {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 8px;
+  background: #fafbfd;
+  border-right: 1px solid var(--line);
+  max-height: 330px;
+  overflow: auto;
+}
+.storage-folder {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #617083;
+  font-size: 10px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.storage-folder:hover {
+  background: #eef1f5;
+  color: var(--ink);
+}
+.storage-folder .icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+.storage-file-table {
+  min-width: 0;
+}
+.storage-table-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 10px;
+  color: var(--muted);
+  background: #fdfdfd;
+}
+.storage-table-heading label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.storage-file-area input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: 13px;
+  height: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.storage-object-list {
+  min-height: 210px;
+  max-height: 290px;
+  overflow: auto;
+}
+.storage-empty {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  min-height: 205px;
+}
+.storage-config-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.storage-config-heading h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.storage-config-heading button,
+.storage-hint,
+.storage-connection summary {
+  font-size: 12px;
+}
+.storage-hint {
+  color: var(--muted);
+  margin: 0;
+  line-height: 1.6;
+}
+.storage-connection summary {
+  color: var(--muted);
+  cursor: pointer;
+  padding: 8px 0;
+}
+.storage-connection details[open] > .settings-fields {
+  padding-top: 12px;
+}

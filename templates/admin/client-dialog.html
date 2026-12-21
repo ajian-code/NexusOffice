@@ -1,0 +1,89 @@
+<dialog id="client-dialog" aria-labelledby="client-dialog-title">
+      <div class="dialog-heading">
+        <h2 id="client-dialog-title">创建 API Key</h2>
+        <button class="close-dialog text-button" aria-label="关闭">×</button>
+      </div>
+      <form id="client-form" class="admin-form">
+        <label for="new-client-name">来源应用名称</label
+        ><input id="new-client-name" required maxlength="80" />
+        <label for="new-client-id">Client ID</label
+        ><input
+          id="new-client-id"
+          required
+          maxlength="64"
+          pattern="[A-Za-z0-9_\-]+"
+          autocomplete="off"
+          placeholder="project-platform"
+        /><small id="client-id-help">字母、数字、-、_；创建后不可改。</small>
+        <label for="client-origins">允许嵌入地址</label
+        ><textarea
+          id="client-origins"
+          rows="3"
+          spellcheck="false"
+          placeholder="https://app.example.com"
+        ></textarea
+        ><small>每行一个源地址；留空仅限工作台。</small>
+        <label for="client-file-origins">文件接口地址</label
+        ><textarea
+          id="client-file-origins"
+          rows="2"
+          spellcheck="false"
+          placeholder="https://api.example.com"
+        ></textarea
+        ><small>每行一个源地址；留空禁用。</small>
+        <small id="client-access-warning" hidden
+          >修改地址将撤销已有授权。</small
+        >
+        <fieldset class="client-budgets">
+          <legend>调用限额</legend>
+          <div>
+            <label for="client-max-files">文稿数量</label
+            ><input
+              id="client-max-files"
+              type="number"
+              min="0"
+              max="100000"
+              required
+            />
+          </div>
+          <div>
+            <label for="client-max-storage">托管空间（MB）</label
+            ><input
+              id="client-max-storage"
+              type="number"
+              min="0"
+              max="10000000"
+              required
+            />
+          </div>
+          <div>
+            <label for="client-max-sessions">活跃会话</label
+            ><input
+              id="client-max-sessions"
+              type="number"
+              min="0"
+              max="20"
+              required
+            />
+          </div>
+          <div>
+            <label for="client-rate">每分钟请求数</label
+            ><input
+              id="client-rate"
+              type="number"
+              min="0"
+              max="100000"
+              required
+            />
+          </div>
+          <small>0 为不限；空间含历史与回收站。</small>
+        </fieldset>
+        <p id="client-form-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" class="secondary close-dialog">取消</button
+          ><button id="client-submit" type="submit" class="primary">
+            创建并生成 Key
+          </button>
+        </div>
+      </form>
+    </dialog>

@@ -1,0 +1,27 @@
+<section id="client-manager" class="client-manager" hidden>
+            <div class="manager-heading">
+              <h1>应用接入</h1>
+              <button id="new-client" class="primary">
+                <svg class="icon" aria-hidden="true">
+                  <use href="/static/icons.svg#plus"></use></svg
+                >创建 API Key
+              </button>
+            </div>
+            <div class="client-tools">
+              <h2>来源应用 <span id="client-count" class="client-count"></span></h2>
+              <input type="search" id="client-filter" placeholder="名称、Client ID 或域名" aria-label="查找来源应用" />
+              <select id="client-state" aria-label="来源应用状态">
+                <option value="">全部状态</option>
+                <option value="on">已启用</option>
+                <option value="off">已停用</option>
+              </select>
+            </div>
+            <div class="client-table">
+              <div class="client-columns" aria-hidden="true">
+                <span>来源应用 / Client ID</span><span>允许嵌入地址</span
+                ><span>状态 / 最近分发</span><span>管理</span>
+              </div>
+              <div id="client-list" aria-label="来源应用列表"></div>
+              <p id="client-empty" class="operations-empty" role="status" hidden>没有匹配的来源应用</p>
+            </div>
+          </section>

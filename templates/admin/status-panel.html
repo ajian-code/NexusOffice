@@ -1,0 +1,24 @@
+<section id="status-panel" class="settings-panel" hidden>
+  <div class="manager-heading">
+    <h1>运行状态</h1>
+    <button id="status-refresh" class="secondary">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+        <path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/>
+      </svg>刷新
+    </button>
+  </div>
+  <section class="live-panel">
+    <div class="live-header">
+      <div id="service-health" class="service-health" role="status"></div>
+      <small>每 30 秒刷新 · <time id="status-checked"></time></small>
+    </div>
+    <dl id="capacity-metrics"></dl>
+  </section>
+  <div class="operations-heading"><h2>用量与连接上限</h2></div>
+  <dl id="status-metrics" class="status-metrics"></dl>
+  <div class="operations-heading">
+    <h2>来源应用用量</h2>
+    <a href="#keys">管理 API Key →</a>
+  </div>
+  <div id="caller-usage" class="caller-usage"></div>
+</section>

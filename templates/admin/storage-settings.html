@@ -1,0 +1,306 @@
+<section id="storage-settings" class="settings-panel" hidden>
+            <div class="manager-heading"><h1>文件存储</h1></div>
+            <dl class="storage-summary">
+              <div><dt>工作台文稿</dt><dd id="managed-location"></dd></div>
+              <div><dt>NAS 原文件</dt><dd id="nas-location"></dd><a href="/workspace/nas" id="open-nas" hidden>打开文件夹</a></div>
+            </dl>
+            <div class="storage-layout">
+              <div class="storage-connection">
+                <details id="storage-options" class="settings-details" open>
+                  <summary>配置存储</summary>
+                <form id="storage-form" class="settings-form">
+                  <input id="storage-operation" type="hidden" value="update" />
+                  <div class="storage-config-heading">
+                    <h2 id="storage-config-title">当前存储</h2>
+                    <button id="storage-change" type="button" class="text-button">更换存储</button>
+                    <button id="storage-cancel" type="button" class="text-button" hidden>返回当前存储</button>
+                  </div>
+                  <details id="storage-connections">
+                    <summary>其他连接</summary>
+                    <select id="storage-connection" aria-label="存储连接"></select>
+                  </details>
+                  <p id="storage-impact" class="storage-hint" hidden>已有文件需另行迁移。</p>
+                  <label for="storage-provider">存储方式</label
+                  ><select id="storage-provider">
+                    <option value="local">本地存储</option>
+                    <option value="s3">S3 兼容存储</option>
+                    <option value="aliyun">阿里云 OSS</option>
+                    <option value="smb">SMB</option>
+                    <option value="nfs">NFS v3</option>
+                    <option value="webdav">WebDAV（HTTPS）</option>
+                  </select>
+                  <fieldset id="nas-fields" class="settings-fields" hidden disabled>
+                    <label for="nas-server">服务器地址</label>
+                    <input id="nas-server" name="server" required placeholder="192.168.1.100" />
+                    <label class="check-field" id="nas-personal-label"><input id="nas-personal" type="checkbox" />仅配置服务器地址，由用户登录 NAS</label>
+                    <label for="nas-user">NAS 账号</label>
+                    <input id="nas-user" name="username" required autocomplete="off" />
+                    <label for="nas-password">密码</label>
+                    <input id="nas-password" name="password" type="password" autocomplete="new-password" />
+                    <label id="nas-folder-label" for="nas-folder">导出路径</label>
+                    <input id="nas-folder" name="folder" placeholder="/volume1/office" />
+                    <div id="nas-picker" hidden>
+                      <div class="storage-config-heading">
+                        <label>选择文件夹</label>
+                        <button id="nas-parent" class="text-button" type="button">上一级</button>
+                      </div>
+                      <strong id="nas-selected" aria-live="polite"></strong>
+                      <div id="nas-folders" aria-label="可访问的文件夹"></div>
+                    </div>
+                    <p id="nas-result" role="status"></p>
+                  </fieldset>
+                  <fieldset id="object-storage-fields" class="settings-fields" hidden disabled>
+                    <label for="storage-endpoint">服务地址</label
+                    ><input
+                      id="storage-endpoint"
+                      type="url"
+                      maxlength="500"
+                      placeholder="https://s3.example.com"
+                      spellcheck="false"
+                    />
+                    <label for="storage-bucket">存储桶</label>
+                    <input id="storage-bucket" maxlength="128" spellcheck="false" />
+                    <label for="storage-access-key">Access Key ID</label
+                    ><input
+                      id="storage-access-key"
+                      maxlength="256"
+                      autocomplete="off"
+                      spellcheck="false"
+                    />
+                    <label for="storage-secret">访问密钥</label
+                    ><input
+                      id="storage-secret"
+                      type="password"
+                      maxlength="512"
+                      autocomplete="new-password"
+                    />
+                    <details id="storage-advanced">
+                      <summary>高级设置</summary>
+                      <div class="settings-fields">
+                        <label for="storage-region">区域</label>
+                        <input id="storage-region" maxlength="80" spellcheck="false" />
+                    <label for="storage-prefix">存储目录</label
+                    ><input
+                      id="storage-prefix"
+                      maxlength="200"
+                      value="nexus-ppt"
+                      spellcheck="false"
+                    />
+                    <label id="storage-path-style-label" class="check-field"
+                      ><input
+                        id="storage-path-style"
+                        type="checkbox"
+                        checked
+                      />路径式访问（MinIO）</label
+                    >
+                    <label id="storage-cname-label" class="check-field" hidden
+                      ><input
+                        id="storage-cname"
+                        type="checkbox"
+                      />使用已绑定的自定义域名</label
+                    >
+                      </div>
+                    </details>
+                  </fieldset>
+                  <label id="storage-temp-label" for="storage-temp" hidden>临时文件夹</label>
+                  <input id="storage-temp" name="tempFolder" type="text" maxlength="80" hidden disabled
+                    placeholder="留空沿用原保存方式" autocomplete="off" spellcheck="false" />
+                  <p id="storage-error" class="error" role="alert" hidden></p>
+                  <div class="settings-actions">
+                    <button id="storage-test" type="button" class="secondary">
+                      测试连接</button
+                    ><button id="storage-save" class="primary" type="submit">
+                      保存配置
+                    </button>
+                  </div>
+                </form>
+                </details>
+                <div id="storage-migration-section" hidden>
+                <div class="storage-migration">
+                  <div>
+                    <h2>文件迁移</h2>
+                    <p id="storage-counts"></p>
+                  </div>
+                  <button id="storage-migrate" class="secondary">
+                    迁移已有文件
+                  </button>
+                </div>
+                <p class="storage-hint">原文件保留。</p>
+                </div>
+              </div>
+              <aside id="storage-browser" hidden class="storage-browser" aria-label="存储文件管理">
+                <header class="storage-browser-heading">
+                  <div>
+                    <h2>文件管理</h2>
+                    <p id="storage-browser-location">—</p>
+                  </div>
+                  <div class="storage-heading-actions">
+                    <span
+                      id="storage-browser-status"
+                      class="status-badge disabled"
+                      >未连接</span
+                    ><button
+                      id="storage-toggle-config"
+                      class="text-button"
+                      type="button"
+                      aria-pressed="false"
+                    >
+                      连接配置
+                    </button>
+                  </div>
+                </header>
+                <div class="storage-metrics">
+                  <div>
+                    <span>本页文件</span
+                    ><strong id="storage-metric-files">—</strong>
+                  </div>
+                  <div>
+                    <span>目录</span
+                    ><strong id="storage-metric-folders">—</strong>
+                  </div>
+                  <div>
+                    <span>本页容量</span
+                    ><strong id="storage-metric-size">—</strong>
+                  </div>
+                </div>
+                <div class="storage-browser-toolbar">
+                  <input
+                    id="storage-search"
+                    type="search"
+                    aria-label="文件名前缀"
+                    placeholder="文件名前缀"
+                    disabled
+                  />
+                  <button
+                    id="storage-refresh"
+                    type="button"
+                    class="secondary"
+                    disabled
+                  >
+                    刷新
+                  </button>
+                  <button
+                    id="storage-upload"
+                    type="button"
+                    class="primary"
+                    disabled
+                  >
+                    <svg class="icon">
+                      <use href="/static/icons.svg#upload"></use></svg
+                    >上传文件
+                  </button>
+                  <input id="storage-upload-file" type="file" multiple hidden />
+                </div>
+                <div class="storage-filterbar">
+                  <nav id="storage-breadcrumb" aria-label="文件路径"></nav>
+                  <div class="storage-filters">
+                    <select id="storage-type" aria-label="文件类型">
+                      <option value="all">全部类型</option>
+                      <option value="docx">Word 文档</option>
+                      <option value="xlsx">Excel 工作簿</option>
+                      <option value="ppt">演示文稿</option>
+                      <option value="image">图片</option>
+                      <option value="pdf">PDF</option>
+                      <option value="text">文本</option>
+                      <option value="other">其他</option></select
+                    ><select id="storage-sort" aria-label="排序">
+                      <option value="name">名称</option>
+                      <option value="newest">最新修改</option>
+                      <option value="size">大小</option>
+                    </select>
+                    <div class="storage-view-switch">
+                      <button
+                        id="storage-view-list"
+                        type="button"
+                        class="text-button"
+                        aria-label="列表视图"
+                        aria-pressed="true"
+                      >
+                        <svg class="icon">
+                          <use href="/static/icons.svg#file-list"></use>
+                        </svg></button
+                      ><button
+                        id="storage-view-grid"
+                        type="button"
+                        class="text-button"
+                        aria-label="网格视图"
+                        aria-pressed="false"
+                      >
+                        <svg class="icon">
+                          <use href="/static/icons.svg#file-grid"></use>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <p
+                  id="storage-browser-error"
+                  class="error"
+                  role="alert"
+                  hidden
+                ></p>
+                <p
+                  id="storage-upload-progress"
+                  class="storage-progress"
+                  role="status"
+                  hidden
+                ></p>
+                <div class="storage-file-area">
+                  <nav
+                    id="storage-folders"
+                    class="storage-folders"
+                    aria-label="目录"
+                  ></nav>
+                  <div class="storage-file-table">
+                    <div class="storage-table-heading">
+                      <label
+                        ><input
+                          id="storage-select-all"
+                          type="checkbox"
+                          aria-label="选择本页文件"
+                        />名称</label
+                      ><span>大小 / 修改时间</span>
+                    </div>
+                    <div
+                      id="storage-object-list"
+                      class="storage-object-list"
+                      aria-live="polite"
+                    >
+                      <p class="storage-empty">未连接</p>
+                    </div>
+                  </div>
+                </div>
+                <footer class="storage-browser-footer">
+                  <div>
+                    <span id="storage-page-info"></span
+                    ><button
+                      id="storage-delete-selected"
+                      type="button"
+                      class="text-button danger"
+                      hidden
+                    >
+                      删除所选
+                    </button>
+                  </div>
+                  <div>
+                    <button
+                      id="storage-previous"
+                      class="text-button"
+                      type="button"
+                      disabled
+                    >
+                      上一页</button
+                    ><button
+                      id="storage-next"
+                      class="text-button"
+                      type="button"
+                      disabled
+                    >
+                      下一页
+                    </button>
+                  </div>
+                </footer>
+                {% include 'admin/storage.html' %}
+              </aside>
+            </div>
+          </section>

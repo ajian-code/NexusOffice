@@ -1,0 +1,51 @@
+<section class="storage-inspector" aria-label="文件预览">
+                  <header>
+                    <div>
+                      <h3 id="storage-preview-title">预览</h3>
+                      <p id="storage-preview-meta"></p>
+                    </div>
+                    <div class="storage-preview-actions">
+                      <button
+                        id="storage-preview-download"
+                        class="text-button"
+                        type="button"
+                        hidden
+                      >
+                        下载</button
+                      ><button
+                        id="storage-preview-delete"
+                        class="text-button danger"
+                        type="button"
+                        hidden
+                      >
+                        删除</button
+                      ><button
+                        id="storage-preview-expand"
+                        class="text-button"
+                        type="button"
+                        aria-label="展开预览"
+                        hidden
+                      >
+                        <svg class="icon">
+                          <use href="/static/icons.svg#expand"></use>
+                        </svg></button
+                      ><button
+                        id="storage-preview-close"
+                        class="text-button"
+                        type="button"
+                        aria-label="关闭预览"
+                        hidden
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </header>
+                  <div id="storage-preview-body" class="storage-preview-body">
+                    <div class="storage-preview-empty">
+                      <svg class="icon">
+                        <use href="/static/icons.svg#eye"></use></svg
+                      ><span>选择文件</span>
+                    </div>
+                  </div>
+                  <code id="storage-preview-path" hidden></code>
+                </section>

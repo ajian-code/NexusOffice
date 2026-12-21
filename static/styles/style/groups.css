@@ -1,0 +1,108 @@
+.caller-navigation {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+}
+.caller-navigation > .library-link {
+  flex-shrink: 0;
+  width: 100%;
+}
+.caller-heading {
+  margin: 16px 12px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+#caller-search {
+  height: 34px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.caller-groups {
+  overflow: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 -4px;
+}
+.caller-group {
+  width: 100%;
+  text-align: left;
+  min-height: 58px;
+  flex-shrink: 0;
+}
+.caller-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.caller-label > span,
+.caller-label > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.caller-label > small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.caller-count {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.caller-navigation [aria-current='true'] {
+  background: #f8eee7;
+  color: var(--accent);
+}
+.caller-no-results {
+  padding: 16px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.browser-heading > div {
+  min-width: 0;
+}
+.browser-heading h1 {
+  overflow-wrap: anywhere;
+}
+.browser-heading > span {
+  flex-shrink: 0;
+}
+.browser-heading {
+  flex-wrap: wrap;
+}
+.browser-scope {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.workspace:not(:has(#toolbar:not([hidden]))) #files,
+.workspace:not(:has(#toolbar:not([hidden]))) .editor-library-heading,
+.workspace:has(#toolbar:not([hidden])) .caller-navigation {
+  display: none;
+}
+.editor-library-heading h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.library .brand-wordmark {
+  font-size: 16px;
+  white-space: nowrap;
+}
+:is(.document-symbol, .file-symbol).type-docx {
+  color: #2358a8;
+  background: #e8f0fc;
+}
+:is(.document-symbol, .file-symbol).type-xlsx {
+  color: #157247;
+  background: #e1f3e9;
+}

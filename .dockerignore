@@ -1,0 +1,11 @@
+*
+!app.py
+!nexus/
+!nexus/**
+!templates/
+!templates/**
+!static/
+!static/**
+!requirements.txt
+!Dockerfile
+**/__pycache__/

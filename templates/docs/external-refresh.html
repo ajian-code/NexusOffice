@@ -1,0 +1,62 @@
+<section id="external-refresh" class="docs-section">
+  <h2>外部版本同步与打开失败恢复</h2>
+  <p>业务后端负责确定当前版本并授权；nexus office 负责校验版本、防止覆盖和反馈失败。
+    正常打开时，业务后端核验用户权限，读取最新元数据，用同一 externalId 自动登记准确的 version、size、readUrl 等完整配置，
+    再签发 grant。API Key 和 callbackToken 始终留在后端。无需管理员日常手动重新登记。</p>
+  <div class="docs-table"><table>
+    <thead><tr><th>场景</th><th>行为</th></tr></thead>
+    <tbody>
+      <tr><td>打开时源文件变更</td><td>读取返回 EXTERNAL_VERSION_CONFLICT 后结束加载，提示从业务系统打开最新版本。
+        已配置 businessUrl 时提供返回链接；符合条件的嵌入页面提供“请求刷新版本”。</td></tr>
+      <tr><td>编辑期间源文件变更</td><td>不静默切换内容；业务保存接口原子校验 If-Match，冲突时拒绝覆盖。</td></tr>
+      <tr><td>保存冲突或业务授权拒绝</td><td>保留未确认恢复副本，明确反馈保存失败。先取得业务授权并比较、合并内容，再处理副本；不能强制重新登记绕过。</td></tr>
+      <tr><td>历史预览</td><td>登记 versionPolicy: pinned，使用版本专属 externalId、只读授权及该版本的 readUrl，省略 writeUrl。
+        历史内容不可用时明确报错，不能返回最新版本，也不能复用当前文稿 externalId 覆盖其登记。</td></tr>
+    </tbody>
+  </table></div>
+  <h3>宿主请求与回执</h3>
+  <p>仅在当前页面从未进入编辑器、没有未确认修改、待保存操作或恢复副本，且 versionPolicy 为 latest 时允许请求刷新。
+    点击按钮先关闭本页已申请的编辑连接，再发出 refreshRequested。不会关闭其他用户的连接。
+    每次请求包含唯一 requestId，30 秒未完成即提示失败；每次打开最多手动尝试 3 次，不无限重试。</p>
+  <div class="docs-code">
+    <div class="docs-code-head">JavaScript · 版本刷新请求与回执</div>
+    <pre><code>// nexus office → 宿主，字段由当前页面生成
+{
+  source: "presentation-service",
+  type: "refreshRequested",
+  fileId, grantId, requestId, externalId,
+  expectedVersion: "v1",
+  reason: "EXTERNAL_VERSION_CONFLICT"
+}
+
+// 宿主 → 原 nexus office iframe
+frame.contentWindow.postMessage({
+  source: "presentation-host",
+  type: "refreshResult",
+  fileId, grantId, requestId,
+  status: "ready",
+  url: freshGrant.url
+}, nexusOrigin);
+
+// 后端拒绝或刷新失败：同样回传原请求标识，status 改为 failed，无需 url。
+// 可附加 code: "EXTERNAL_FILE_BUSY" 或 "EXTERNAL_RECOVERY_REQUIRED" 等错误码。
+</code></pre></div>
+  <ol>
+    <li>宿主校验 event.origin、event.source，以及当前 fileId、grantId 和请求编号；调用自己业务后端的刷新接口。</li>
+    <li>业务后端重新验证用户对该文稿的访问权限，读取最新元数据，调用登记接口并签发新的授权链接。
+      expectedVersion 只是打开时的版本信息，不是允许覆盖的凭据。登记过程中上游再次变更时，应返回失败或有限重试，不能省略版本条件。</li>
+    <li>存在其他有效编辑会话时返回 EXTERNAL_FILE_BUSY；存在未确认副本时返回 EXTERNAL_RECOVERY_REQUIRED。
+      返回明确失败，不强制撤销其他编辑者或清除副本。处理后用户可重新发起请求。</li>
+    <li>将新链接通过 refreshResult 发回原 iframe；回执中的 grantId 仍是原请求的 grantId，url 使用新 grant 的链接。
+      链接必须与 nexus office 同源、为新的 /embed/&lt;grantId&gt; 路径且含一次性 ticket。nexus office 只接收可信宿主的匹配回执，忽略超时或过时回执。</li>
+  </ol>
+  <p>尚未实现此协议的业务系统会显示刷新超时，用户仍可通过 businessUrl 返回业务系统。
+    nexus office 不会凭一个旧的读取地址猜测最新版本，也不会让浏览器直接调用需要 API Key 的登记接口。
+    单独打开的页面和管理员预览通过业务链接重新进入；宿主协议不授予管理员编辑权限。</p>
+  <h3>打开错误状态</h3>
+  <p>POST /api/v1/embed/session 返回 loadId。页面使用当前浏览器授权查询
+    GET /api/v1/embed/load-status?loadId=…，得到 {error: null} 或具体错误码，
+    如 EXTERNAL_VERSION_CONFLICT、EXTERNAL_AUTH_REJECTED、EXTERNAL_FILE_UNAVAILABLE。
+    loadId 只用于区分本次打开，不是授权凭据；其他 grant 无权读取。页面收到读取错误后停止加载并发送
+    error 事件（stage: open），不等待编辑器的通用超时。保存失败仍走独立的 saveError 和恢复副本流程。</p>
+</section>

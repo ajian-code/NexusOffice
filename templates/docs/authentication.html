@@ -1,0 +1,108 @@
+<section id="authentication" class="docs-section">
+          <h2>鉴权与权限</h2>
+          <p>
+            一个业务调用方使用一枚长期 Key。每次<strong>后端 API 请求</strong
+            >携带以下两个请求头，服务按 Client ID 隔离文稿与授权：
+          </p>
+          <div class="docs-code">
+            <div class="docs-code-head">HTTP · 后端鉴权头</div>
+            <pre><code>X-Client-Id: platform-a
+Authorization: Bearer &lt;该调用方的 API Key&gt;</code></pre>
+          </div>
+          <p>
+            API Key 不能放入前端代码、iframe URL 或
+            localStorage。业务前端只拿到短时文稿链接；票据兑换、浏览器会话和
+            WOPI 凭证由嵌入页面内部处理，调用方无需自己实现这些接口。
+          </p>
+          <div class="docs-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>凭据 / 字段</th>
+                  <th>用途</th>
+                  <th>由谁持有</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Client ID + API Key</code></td>
+                  <td>上传、登记文件、签发与撤销授权</td>
+                  <td>业务后端</td>
+                </tr>
+                <tr>
+                  <td><code>userId</code></td>
+                  <td>当前业务用户的稳定唯一标识</td>
+                  <td>后端从已验证登录会话取得</td>
+                </tr>
+                <tr>
+                  <td><code>displayName</code></td>
+                  <td>编辑器中的参与者名称</td>
+                  <td>后端传入，如 Alice / 张三</td>
+                </tr>
+                <tr>
+                  <td><code>mode</code></td>
+                  <td><code>view</code> 只读；<code>edit</code> 共同编辑</td>
+                  <td>后端按业务权限决定</td>
+                </tr>
+                <tr>
+                  <td><code>grant.url</code></td>
+                  <td>本次单文稿、单用户的 iframe 入口</td>
+                  <td>获授权的业务前端</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            <code>parentOrigin</code>
+            必须与业务前端实际的协议、域名和端口一致，并已加入该调用方的“允许嵌入地址”。例如
+            <code>http://localhost:8890</code> 与
+            <code>http://127.0.0.1:8890</code>
+            是两个不同地址。控制台中的设置直接保存到 SQLite，无需重启。
+          </p>
+          <p>
+            业务后端需要校验用户是否可以访问该业务文件、是否可以编辑或下载，并维护业务文件
+            ID 与 nexus office 文件 ID 的映射。不要直接信任前端提交的用户名称、文件 ID
+            或编辑权限。
+          </p>
+          <h3>Node.js 后端签发示例</h3>
+          <p>
+            下面的函数使用 Node.js 内置 <code>fetch</code>。参数
+            <code>user</code>、<code>permission</code> 和
+            <code>nexusFileId</code>
+            须由业务后端验证并解析后传入；返回的授权对象可以交给前端。
+          </p>
+          <div class="docs-code">
+            <div class="docs-code-head">JavaScript · 业务后端</div>
+            <pre><code>export async function issuePptGrant(nexusFileId, user, permission, mode = 'view') {
+  if (!['view', 'edit'].includes(mode)) throw new Error('INVALID_MODE');
+  if (mode === 'edit' &amp;&amp; !permission.canEdit) throw new Error('EDIT_FORBIDDEN');
+  const response = await fetch(
+    `${process.env.NEXUS_URL}/api/v1/files/${encodeURIComponent(nexusFileId)}/grants`,
+    {
+      method: 'POST',
+      headers: {
+        'X-Client-Id': process.env.NEXUS_CLIENT_ID,
+        'Authorization': `Bearer ${process.env.NEXUS_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        mode,
+        userId: String(user.id),
+        displayName: user.name,
+        parentOrigin: process.env.BUSINESS_ORIGIN,
+        allowDownload: Boolean(permission.canDownload)
+      })
+    }
+  );
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'NEXUS_REQUEST_FAILED');
+  return result;
+}</code></pre>
+          </div>
+          <p>
+            业务后端自行处理登录 Cookie、CSRF 和用户权限。调用 nexus office
+            的后端请求通常不带浏览器
+            <code>Origin</code> 头；不要原样转发浏览器请求头。长期 Key
+            的跨域浏览器请求会被服务拒绝。
+          </p>
+        </section>

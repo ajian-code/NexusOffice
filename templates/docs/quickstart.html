@@ -1,0 +1,119 @@
+<section id="quickstart" class="docs-section">
+          <h2>快速开始</h2>
+          <p>Word（.docx）、Excel（.xlsx）和 PowerPoint（.pptx）共用下列流程。每位协作者使用独立授权，指向同一份文件。</p>
+          <h3>1. 创建调用方</h3>
+          <p>
+            进入<a href="/settings#keys">管理控制台 → API Key</a>，点击“创建 API
+            Key”。设置调用方名称和唯一 Client
+            ID，在“允许嵌入地址”填写业务前端的网址，例如
+            <code>https://app.example.com</code
+            >，每行一个。填写协议、域名和端口，不含页面路径；保存后立即生效。
+          </p>
+          <p>
+            将生成的 Key 保存到<strong>业务后端</strong>。Key
+            仅显示一次，丢失后在控制台轮换。若选择调用方自有文件方式，还需配置<a
+              href="#external"
+              >文件接口地址</a
+            >。
+          </p>
+          <h3>2. 选择接入方式</h3>
+          <p>
+            在后端终端设置调用参数。此处的 API Key 是控制台分发给该业务系统的
+            Key。
+          </p>
+          <div class="docs-code">
+            <div class="docs-code-head">Shell · 调用配置</div>
+            <pre><code data-service-config>export NEXUS_URL="https://slides.example.com"
+export NEXUS_CLIENT_ID="platform-a"
+export NEXUS_API_KEY
+read -rs NEXUS_API_KEY</code></pre>
+          </div>
+          <p>在 Bash 或 Zsh 运行上述命令后粘贴 Key 并按回车。输入不会回显。</p>
+          <div class="docs-callout">
+            <p><strong>先试双人协作</strong>　将 <code>http://127.0.0.1:19282</code> 加入允许嵌入地址。
+            <a href="/static/examples/office-demo.mjs" download>下载 Node.js 示例</a>，使用 Node.js 20 或更新版本，在同一终端执行以下命令。</p>
+            <div class="docs-code">
+              <div class="docs-code-head">Shell · 在示例所在目录运行</div>
+              <pre><code>node office-demo.mjs ./测试表格.xlsx</code></pre>
+            </div>
+            <p>分别打开终端输出的两个网址。示例每次启动只上传一份文件，两个页面使用不同身份。退出时按 Ctrl+C，测试文件保留在工作台。示例只供本机使用。</p>
+          </div>
+          <p>自行接入时，通过下列请求上传，也可以直接<a href="#external">登记自有文件</a>。下方命令适用于 Bash 或 Zsh。</p>
+          <div class="docs-code">
+            <div class="docs-code-head">cURL · 上传 PPTX</div>
+            <pre><code>curl --fail-with-body "$NEXUS_URL/api/v1/files" \
+  -H "X-Client-Id: $NEXUS_CLIENT_ID" \
+  -H "Authorization: Bearer $NEXUS_API_KEY" \
+  -F 'file=@./季度报告.pptx'</code></pre>
+          </div>
+          <p>
+            成功返回 HTTP <code>201</code> 和文稿元数据。保存响应中的
+            <code>id</code>，用作后续的
+            <code>fileId</code>。已上传的文稿再次打开时复用这个 ID。
+          </p>
+          <h3>3. 为当前用户签发链接</h3>
+          <div class="docs-code">
+            <div class="docs-code-head">cURL · 签发编辑授权</div>
+            <pre><code>export NEXUS_FILE_ID="替换为上传返回的 id"
+
+curl --fail-with-body "$NEXUS_URL/api/v1/files/$NEXUS_FILE_ID/grants" \
+  -H "X-Client-Id: $NEXUS_CLIENT_ID" \
+  -H "Authorization: Bearer $NEXUS_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "mode": "edit",
+    "userId": "user-1001",
+    "displayName": "Alice",
+    "parentOrigin": "https://app.example.com",
+    "expiresIn": 14400,
+    "allowDownload": false
+  }'</code></pre>
+          </div>
+          <p>
+            返回 HTTP <code>201</code>，将响应的
+            <code>url</code> 交给已登录且有文稿权限的业务前端。将
+            <code>mode</code> 改为 <code>view</code> 即可签发只读预览链接。
+          </p>
+          <div class="docs-code">
+            <div class="docs-code-head">JSON · 授权响应示例</div>
+            <pre><code>{
+  "id": "0123456789abcdef0123456789abcdef",
+  "fileId": "文档的 id",
+  "mode": "edit",
+  "expiresAt": 1791540000,
+  "ticketExpiresIn": 60,
+  "url": "https://slides.example.com/embed/0123456789abcdef0123456789abcdef#ticket=一次性票据"
+}</code></pre>
+          </div>
+          <h3>4. 在业务页面中打开</h3>
+          <p>使用<a href="#sdk">浏览器 SDK</a> 管理保存、视图和关闭。只需加载文稿时，也可以使用下面的原生 iframe。</p>
+          <div class="docs-code">
+            <div class="docs-code-head">HTML · 文稿容器</div>
+            <pre><code>&lt;iframe id="nexus-ppt" title="Office 文档"
+  width="100%" height="760" frameborder="0"
+  allow="fullscreen; clipboard-read; clipboard-write"&gt;
+&lt;/iframe&gt;</code></pre>
+          </div>
+          <div class="docs-code">
+            <div class="docs-code-head">JavaScript · 从业务后端取得链接</div>
+            <pre><code>const frame = document.querySelector('#nexus-ppt');
+
+// /api/presentations/123/open 是你自己实现的业务后端接口。
+// 该接口验证登录身份和文稿权限，再向 nexus office 签发授权。
+const response = await fetch('/api/presentations/123/open', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({mode: 'edit'})
+});
+if (!response.ok) throw new Error('无法取得文稿访问授权');
+const grant = await response.json();
+frame.src = grant.url;</code></pre>
+          </div>
+          <div class="docs-callout">
+            <p>
+              <strong>一次性链接须在 60 秒内打开。</strong
+              >每位用户、每次进入分别签发。授权有效期与票据兑换时限不同：票据兑换后，文稿会话可以持续到
+              <code>expiresAt</code>。
+            </p>
+          </div>
+        </section>

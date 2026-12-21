@@ -1,0 +1,166 @@
+.settings-content {
+  padding: 40px clamp(24px, 4vw, 68px);
+  margin-inline: auto;
+  max-width: 1360px;
+  min-width: 0;
+  width: 100%;
+}
+.settings-content > .client-manager {
+  padding: 0;
+  max-width: none;
+}
+.settings-panel {
+  max-width: 780px;
+}
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 28px;
+  gap: 12px;
+}
+.settings-form > label,
+.settings-fields > label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.settings-form > label:not(:first-child) {
+  margin-top: 10px;
+}
+.settings-form input:not([type='checkbox']),
+.settings-form select {
+  width: 100%;
+}
+.settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.settings-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 5px 0;
+}
+.check-field input {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+}
+.storage-migration {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+  margin-top: 14px;
+}
+.storage-migration h2 {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+.storage-migration p,
+.storage-migration small {
+  font-size: 11px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.storage-migration button {
+  flex-shrink: 0;
+  font-size: 12px;
+}
+.settings-shell .manager-heading h1 {
+  font-size: var(--title-size);
+}
+.settings-shell .client-columns,
+.settings-shell .client-row {
+  gap: 15px;
+  padding-left: 20px;
+  padding-right: 20px;
+  grid-template-columns:
+    34px minmax(0, 1fr) minmax(0, 1.2fr) minmax(110px, 0.8fr)
+    190px;
+}
+@media (max-width: 1150px) {
+  .settings-shell .client-columns {
+    display: none;
+  }
+  .settings-shell .client-row {
+    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) 110px;
+  }
+  .settings-shell .client-actions {
+    grid-column: 2/-1;
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 760px) {
+  .settings-shell {
+    display: block;
+  }
+  .settings-nav {
+    padding: 10px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .settings-nav .guide-link, .settings-nav h2, .settings-nav .icon { display: none; }
+  .settings-nav nav {
+    flex-direction: row;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .settings-nav button {
+    padding: 10px 8px;
+    flex: none;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .settings-content {
+    padding: 30px 20px;
+  }
+  .settings-form {
+    padding: 22px 18px;
+  }
+  .storage-migration {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .settings-shell .manager-heading {
+    gap: 14px;
+  }
+  .settings-shell .manager-heading h1 {
+    font-size: 18px;
+  }
+  .settings-shell .client-row {
+    grid-template-columns: 30px minmax(0, 1fr) 90px;
+    gap: 14px;
+    padding: 18px 16px;
+  }
+  .settings-shell .client-origins {
+    grid-column: 2/-1;
+    grid-row: 2;
+  }
+  .settings-shell .client-status {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .settings-shell .client-actions {
+    grid-column: 2/-1;
+    grid-row: 3;
+  }
+  .settings-shell .client-mark {
+    width: 30px;
+    height: 30px;
+  }
+}

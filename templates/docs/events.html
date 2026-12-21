@@ -1,0 +1,175 @@
+<section id="events" class="docs-section">
+  <h2>前端事件</h2>
+  <p>
+    嵌入页面通过 <code>postMessage</code> 向授权中的
+    <code>parentOrigin</code> 发送对象。每个事件包含
+    <code>source: "presentation-service"</code>、<code>type</code>、<code
+      >fileId</code
+    >
+    和 <code>mode</code>、<code>grantId</code> 和
+    <code>expiresAt</code>（秒）。此来源标识保留用于调用兼容，不是产品显示名称。
+  </p>
+  <div class="docs-table">
+    <table>
+      <thead>
+        <tr>
+          <th>type</th>
+          <th>触发时机</th>
+          <th>附加字段</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>closed</code></td>
+          <td>宿主请求关闭后，会话已释放。失败时返回 error，stage 为 close</td>
+          <td>requestId</td>
+        </tr>
+        <tr>
+          <td><code>ready</code></td>
+          <td>编辑器完成文稿加载，重连后也可能再次发送</td>
+          <td>无</td>
+        </tr>
+        <tr>
+          <td><code>modified</code></td>
+          <td>待保存修改状态变化</td>
+          <td><code>modified</code>：boolean</td>
+        </tr>
+        <tr>
+          <td><code>saving</code></td>
+          <td>开始保存流程，先要求引擎提交当前文字编辑，尚未确认持久化；点击保存不等于保存成功</td>
+          <td>无</td>
+        </tr>
+        <tr>
+          <td><code>saved</code></td>
+          <td>共享文档已写回，或引擎复核后确认没有待导出修改；也可能是重连后确认共享内容已保存（重连确认不对应特定宿主请求）</td>
+          <td><code>version</code>、<code>savedAt</code>（秒），以及宿主保存传入的可选 <code>requestId</code></td>
+        </tr>
+        <tr>
+          <td><code>expired</code></td>
+          <td>授权过期、撤销、文稿不可访问或编辑连接已失效，当前编辑器终止</td>
+          <td><code>message</code>：提示文本</td>
+        </tr>
+        <tr>
+          <td><code>error</code></td>
+          <td>加载、保存、连接或编辑器错误</td>
+          <td><code>stage</code>：open / save / connection；<code>code</code>、<code>message</code> 按错误类型提供，须兼容缺省</td>
+        </tr>
+        <tr>
+          <td><code>expiring</code></td>
+          <td>轮询发现授权剩余不超过 120 秒；按到期时间去重，凭据刷新后重新计时，断网可能延迟</td>
+          <td><code>expiresAt</code>、<code>remainingSeconds</code></td>
+        </tr>
+        <tr>
+          <td><code>renewed</code></td>
+          <td>页面已获取新编辑凭据并发送更新指令，不是编辑器确认回执或保存确认</td>
+          <td><code>expiresAt</code></td>
+        </tr>
+        <tr>
+          <td><code>capacity</code></td>
+          <td>刷新服务容量估计</td>
+          <td><code>connections</code>、<code>limit</code></td>
+        </tr>
+        <tr>
+          <td><code>paused</code> / <code>resumeRequested</code></td>
+          <td>空闲连接已暂停 / 用户请求继续；宿主核验权限后重新签发授权</td>
+          <td>无</td>
+        </tr>
+        <tr>
+          <td><code>closeRequested</code></td>
+          <td>用户请求关闭；宿主决定是否关闭页面并撤销授权</td>
+          <td>无</td>
+        </tr>
+        <tr>
+          <td><code>refreshRequested</code></td>
+          <td>打开时版本冲突，用户请求业务后端同步并重新授权</td>
+          <td><code>requestId</code>、<code>externalId</code>、<code>expectedVersion</code>、<code>reason</code>；宿主返回 refreshResult，见<a href="#external-refresh">外部版本同步</a></td>
+        </tr>
+        <tr>
+          <td><code>modeRequested</code></td>
+          <td>启用 hostModeSwitch=1 后，用户请求切换预览／编辑；当前授权权限不变</td>
+          <td>顶层 <code>requestedMode</code>：view / edit，见<a href="#host">宿主联动协议</a></td>
+        </tr>
+        <tr>
+          <td><code>viewModeChanged</code></td>
+          <td>原地切换视图的结果；不代表保存成功，授权权限不变</td>
+          <td><code>requestId</code>、<code>mode</code>（view / edit）、<code>success</code></td>
+        </tr>
+        <tr>
+          <td><code>objectLink</code></td>
+          <td>对象联动状态、选择或翻页</td>
+          <td><code>values</code>，见<a href="#host">宿主联动协议</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="docs-code">
+    <div class="docs-code-head">JavaScript · 校验并处理事件</div>
+    <pre><code>const frame = document.querySelector('#nexus-ppt');
+const nexusOrigin = 'https://slides.example.com'; // nexus office 服务的前端网址
+const nexusFileId = '替换为当前文件的 nexus office ID';
+const nexusGrantId = '替换为本次授权的 id';
+
+window.addEventListener('message', async event =&gt; {
+  if (event.origin !== nexusOrigin || event.source !== frame.contentWindow) return;
+  const data = event.data;
+  if (data?.source !== 'presentation-service' || data.fileId !== nexusFileId) return;
+  if (data.grantId !== nexusGrantId) return;
+
+  switch (data.type) {
+    case 'ready':
+      console.log('文稿已加载');
+      break;
+    case 'modified':
+      console.log(data.modified ? '存在待保存修改' : '没有待保存修改');
+      break;
+    case 'saved':
+      console.log('已保存', data.version, new Date(data.savedAt * 1000));
+      break;
+    case 'saving':
+      console.log('保存中，等待持久化确认');
+      break;
+    case 'expiring':
+      // 此接口由你的业务后端实现：核验登录、文稿权限和 grantId 归属，再调用续期 API。
+      try {
+        const renewal = await fetch('/api/presentations/123/renew', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({grantId: data.grantId})
+        });
+        if (!renewal.ok) {
+          console.error('续期失败', renewal.status,
+            '请按业务接口错误处理登录、权限或有限重试；原授权仍按服务端期限到期');
+        }
+      } catch (error) {
+        console.error('续期请求未确认，恢复网络后由业务后端核验期限并重试', error);
+      }
+      break;
+    case 'renewed':
+      console.log('已发送编辑凭据更新', new Date(data.expiresAt * 1000));
+      break;
+    case 'expired':
+      // 结束保存等待；已受理的回存可能仍在进行，由业务后端核验最终结果。
+      frame.src = 'about:blank';
+      console.log('请从业务后端重新获取授权');
+      break;
+    case 'error':
+      // save / connection 错误应结束保存等待；重连后等待新的 ready。
+      console.error(data.stage, data.code, data.message || '操作未完成，请检查状态');
+      break;
+  }
+});</code></pre>
+  </div>
+  <p>
+    请在 iframe 加载前注册监听。事件来自 nexus office
+    服务地址，而非业务父页面或编辑引擎地址。示例中的控制台输出可替换为业务页面的状态提示；<code
+      >modified: false</code
+    >
+    本身不是一次保存确认。宿主主动保存与对象定位请参阅<a href="#host"
+      >宿主联动协议</a
+    >。
+  </p>
+  <p>
+    此示例展示事件分发，不包含重试按钮和调度。实际宿主须提供续期失败提示及有限重试，不能等待下一次 expiring 代替重试。
+    对每个 grantId 合并重复续期请求；重新签发后更新当前 grantId，并忽略旧请求的迟到响应。
+    续期成功与保存确认分别处理；流程及错误分类见<a href="#renewal">授权续期</a>和<a href="#save-recovery">异常恢复</a>。
+  </p>
+</section>

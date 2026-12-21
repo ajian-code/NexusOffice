@@ -1,0 +1,215 @@
+<section id="files" class="docs-section">
+          <h2>文稿接口</h2>
+          <p>
+            支持两种文件来源：上传后由 nexus office 托管，或通过文件 API
+            读取与回存到调用方。两者都使用同一套授权和 iframe 入口。
+          </p>
+          <p>上传、历史版本、下载和外部回写支持 DOCX、XLSX 和 PPTX。三种格式共享授权与协同流程。
+            <code>POST /api/v1/conversions/pdf</code> 接收相同格式的文件，字段名为 <code>file</code>，使用调用方后端鉴权。</p>
+          <h3>工作台批量管理</h3>
+          <p>“全部文档”与“回收站”为独立入口，点击时查看全部来源。下方来源筛选仅作用于当前区域，点击“全部来源”清除筛选；两个入口分别显示正常和已删除数量。</p>
+          <p>列表默认卡片视图，可切换紧凑列表；复选框仅选择当前页，切换搜索、调用方或页面会清空选择；输入新关键词立即废弃旧请求结果，等待新搜索期间禁止操作旧列表。
+            可批量移入回收站、批量恢复，以及在回收站批量永久删除。确认框显示数量、文件清单与影响范围。</p>
+          <p>批量操作逐份调用以下单文稿接口，每份独立校验权限。结果分别显示成功、失败与跳过数量，
+            可仅重试失败及跳过项；成功移入回收站后可撤销，恢复后可直接返回来源文稿。页面详情提供文稿 ID、业务文件 ID 和内容版本，不能按同名判断重复。</p>
+          <p>删除遇到有效编辑会话返回 <code>409 FILE_IN_USE</code>，不会撤销该文稿的授权。
+            请所有编辑者保存并退出后重试。文稿资源锁被占用时立即返回 <code>409 SAVE_IN_PROGRESS</code>，批量操作跳过并允许稍后重试，不等待正在进行的保存。成功删除会撤销旧授权；恢复仅恢复文稿，不恢复旧授权。
+            外部文稿操作不会删除业务系统原文件。</p>
+          <p>重复移入回收站返回 204，保持首次删除时间；重复恢复返回 200。
+            网络响应丢失不代表失败，可通过 <code>GET /api/v1/files/{fileId}?includeDeleted=true</code>
+            在原权限范围内核对 <code>deletedAt</code>，不要将 404 当作删除成功。</p>
+          <p>分页列表响应增加 <code>trashRetentionDays</code>，取当前回收站保留设置。
+            预计清理时间为 <code>deletedAt + trashRetentionDays × 86400</code>，实际清理由后台定期执行。
+            永久删除不可撤销；回收站详情不会重新授予编辑权限。</p>
+          <div class="docs-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>方法</th>
+                  <th>路径</th>
+                  <th>用途 / 成功状态</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>POST</td>
+                  <td><code>/api/v1/files</code></td>
+                  <td>上传托管文稿，201</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td><code>/api/v1/files/{fileId}/copy</code></td>
+                  <td>复制最近已保存的内容为独立托管文稿，201；无需请求体</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td><code>/api/v1/files/external</code></td>
+                  <td>登记或更新调用方自有文稿，201</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td><code>/api/v1/files</code></td>
+                  <td>当前调用方的文稿列表，200</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td><code>/api/v1/files/{fileId}</code></td>
+                  <td>文稿元数据，200</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td><code>/api/v1/files/{fileId}/download</code></td>
+                  <td>当前文件内容，200</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <code>/api/v1/files/{fileId}/download?original=true</code>
+                  </td>
+                  <td>托管文稿的上传原件，200</td>
+                </tr>
+                <tr>
+                  <td>DELETE</td>
+                  <td><code>/api/v1/files/{fileId}</code></td>
+                  <td>移入回收站并撤销授权，204</td>
+                </tr>
+                <tr>
+                  <td>PATCH</td>
+                  <td><code>/api/v1/files/{fileId}</code></td>
+                  <td>重命名，200；JSON：{"name":"报告.pptx"}</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td><code>/api/v1/files/{fileId}/versions</code></td>
+                  <td>托管文稿历史，200</td>
+                </tr>
+                <tr>
+                  <td>DELETE</td>
+                  <td><code>/api/v1/files/{fileId}/versions/{versionId}</code></td>
+                  <td>永久删除单个旧历史版本，204；当前内容及上传原件受保护</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td><code>/api/v1/files/{fileId}/versions/delete</code></td>
+                  <td>批量删除旧历史，204；请求体 versionIds，1～200 个 ID，整批校验后删除</td>
+                </tr>
+                <tr>
+                  <td>GET</td>
+                  <td>
+                    <code
+                      >/api/v1/files/{fileId}/versions/{versionId}/download</code
+                    >
+                  </td>
+                  <td>下载历史内容，200</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td>
+                    <code
+                      >/api/v1/files/{fileId}/versions/{versionId}/restore</code
+                    >
+                  </td>
+                  <td>恢复历史版本，200</td>
+                </tr>
+                <tr>
+                  <td>POST</td>
+                  <td><code>/api/v1/files/{fileId}/restore</code></td>
+                  <td>从回收站恢复，200</td>
+                </tr>
+                <tr>
+                  <td>DELETE</td>
+                  <td><code>/api/v1/files/{fileId}/purge</code></td>
+                  <td>永久删除回收站文稿，204</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>上传参数与文稿响应</h3>
+          <p>
+            创建副本返回与上传相同的文稿元数据，名称自动添加“－副本”，重名时追加序号。
+            副本归属当前认证调用方；管理员操作时归入本地文稿。
+            副本不继承源文稿的历史、访问授权、协作会话、恢复副本或外部回写配置，
+            不包含尚未保存的编辑。外部文稿须能通过现有读取接口取得登记版本的完整内容；
+            授权失效、版本冲突或读取失败时不创建副本。复制遵守目标调用方的文稿数量与存储配额。
+          </p>
+          <p>
+            <code>POST /api/v1/files</code> 使用
+            <code>multipart/form-data</code>，文件字段为
+            <code>file</code>，文件名以
+            <code>.docx</code>、<code>.xlsx</code> 或 <code>.pptx</code> 结尾。扩展名须与文件内容一致，重命名时保留原扩展名。当前大小限制可从
+            <code>GET /api/v1/config</code> 的
+            <code>maxUploadBytes</code> 读取，默认 150
+            MB；上传限制可由管理员调整，已有部署沿用数据库中保存的设置。
+          </p>
+          <div class="docs-code">
+            <div class="docs-code-head">JSON · 文稿元数据示例</div>
+            <pre><code>{
+  "id": "fedcba9876543210fedcba9876543210",
+  "name": "季度报告.pptx",
+  "version": "9c5b…当前版本摘要…",
+  "savedAt": 1791520000,
+  "saveCount": 0,
+  "size": 123456,
+  "source": "managed",
+  "canEdit": true
+}</code></pre>
+          </div>
+          <div class="docs-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>字段</th>
+                  <th>说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>id</code></td>
+                  <td>nexus office 文件 ID。后续打开同一文件时复用。</td>
+                </tr>
+                <tr>
+                  <td><code>version</code></td>
+                  <td>
+                    当前版本标识。托管文稿为内容
+                    SHA-256；外部文稿为调用方版本。应按不透明字符串处理。
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>savedAt</code></td>
+                  <td>最近保存的 Unix 时间戳，单位秒，可带小数。</td>
+                </tr>
+                <tr>
+                  <td><code>saveCount</code></td>
+                  <td>内容变更计数，保存内容变化及历史恢复时递增；无变化保存不递增，刚上传时为 0。外部文稿重新登记不递增，须结合 version 与 savedAt 判断变化。</td>
+                </tr>
+                <tr>
+                  <td><code>size</code></td>
+                  <td>当前文件字节数。</td>
+                </tr>
+                <tr>
+                  <td><code>source</code></td>
+                  <td>
+                    <code>managed</code> 托管；<code>external</code>
+                    调用方自有文件。
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>canEdit</code></td>
+                  <td>
+                    文件是否具备编辑回存能力。用户是否有编辑权限仍由调用方决定。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="docs-code">
+            <div class="docs-code-head">cURL · 下载当前结果</div>
+            <pre><code>curl --fail-with-body "$NEXUS_URL/api/v1/files/$NEXUS_FILE_ID/download" \
+  -H "X-Client-Id: $NEXUS_CLIENT_ID" \
+  -H "Authorization: Bearer $NEXUS_API_KEY" \
+  -o './编辑结果.pptx'</code></pre>
+          </div>
+          <p>
+            下载接口返回原格式的文件字节和对应的 Content-Type。托管文稿保存原件与历史内容；外部文稿由调用方保存历史。移入回收站会立即撤销访问，永久删除外部记录不会删除调用方原文件。
+          </p>
+        </section>

@@ -1,0 +1,187 @@
+<section
+            id="document-browser"
+            class="document-browser"
+            aria-label="{{ heading }}"
+            hidden
+          >
+            {% if section == 'nas' %}
+            <section id="nas-browser" aria-label="NAS 文件">
+              <div id="nas-shade" aria-hidden="true" hidden></div>
+              <aside id="nas-quick" aria-label="快捷访问">
+                <button id="nas-home" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h7l2 3h9v13H3ZM3 10h18"/></svg>全部文件</button>
+                <h3>常用位置</h3>
+                <div id="nas-pinned"></div>
+                <h3>最近访问</h3>
+                <div id="nas-recent"></div>
+              </aside>
+              <div class="nas-main">
+              <header class="suite-heading">
+                <nav class="nas-path" aria-label="目录">
+                  <button id="nas-back" type="button" title="后退" aria-label="后退" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+                  <button id="nas-forward" type="button" title="前进" aria-label="前进" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+                  <button id="nas-up" type="button" title="上一级" aria-label="上一级"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+                  <button id="nas-refresh" type="button" title="刷新" aria-label="刷新"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></button>
+                  <div class="nas-address">
+                    <div id="nas-path" title="点击输入或复制路径"></div>
+                    <input id="nas-location" aria-label="文件夹路径" autocomplete="off" spellcheck="false" hidden />
+                  </div>
+                  <button id="nas-pin" type="button" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.1L6.1 21l1.2-6.5-4.8-4.6L9.1 9Z"/></svg></button>
+                </nav>
+                <a class="text-button" href="/settings#storage">存储设置</a>
+                <div id="nas-create" hidden>
+                  <input id="nas-file" type="file" multiple hidden />
+                  <input id="nas-folder-files" type="file" webkitdirectory multiple hidden />
+                  <details name="nas-create">
+                    <summary class="secondary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>新建</summary>
+                    <div>
+                      <button id="nas-folder-new" type="button">新建文件夹</button>
+                      <button data-blank="docx" type="button">Word 文档</button>
+                      <button data-blank="xlsx" type="button">Excel 工作簿</button>
+                      <button data-blank="pptx" type="button">PPT 演示文稿</button>
+                    </div>
+                  </details>
+                  <details name="nas-create">
+                    <summary class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg>上传</summary>
+                    <div>
+                      <button id="nas-upload" type="button">上传文件</button>
+                      <button id="nas-upload-folder" type="button">上传文件夹</button>
+                    </div>
+                  </details>
+                </div>
+              </header>
+              <div class="nas-tools">
+                <div id="nas-formats" role="group" aria-label="按文件类型筛选">
+                  <button data-nas-format="all" type="button" aria-pressed="true">全部</button>
+                  <button data-nas-format="docx" type="button" aria-pressed="false">文档</button>
+                  <button data-nas-format="xlsx" type="button" aria-pressed="false">表格</button>
+                  <button data-nas-format="pptx" type="button" aria-pressed="false">演示</button>
+                  <button data-nas-format="other" type="button" aria-pressed="false">其他</button>
+                </div>
+                <label class="nas-search-box"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 5 5"/></svg><input id="nas-search" type="search" placeholder="搜索当前文件夹" aria-label="搜索当前文件夹" /></label>
+              </div>
+              <div id="nas-transfer" hidden>
+                <span id="nas-progress" role="status"></span>
+                <button id="nas-dismiss" type="button" aria-label="关闭上传结果">×</button>
+                <ul id="nas-failures"></ul>
+              </div>
+              <div id="nas-table">
+                <div id="nas-columns" class="nas-line">
+                  <input id="nas-all" type="checkbox" aria-label="选择全部文件" />
+                  <button data-nas-sort="name" type="button">名称</button>
+                  <button class="nas-kind" data-nas-sort="kind" type="button">类型</button>
+                  <button class="nas-date" data-nas-sort="modified" type="button">修改时间</button>
+                  <button class="nas-size" data-nas-sort="size" type="button">大小</button>
+                  <span id="nas-count"></span>
+                </div>
+                <div id="nas-selected-tools" hidden>
+                  <button type="button" id="nas-clear" class="text-button">取消选择</button>
+                  <strong id="nas-selected-count"></strong>
+                  <button id="nas-batch-download" type="button" class="text-button">下载</button>
+                  <button id="nas-batch-delete" type="button" class="text-button danger">删除</button>
+                </div>
+                <p id="nas-message" role="status"></p>
+                <div id="nas-list" class="document-list"></div>
+              </div>
+              </div>
+            </section>
+            {% endif %}
+            <header class="suite-heading">
+              <h1>{{ heading }}</h1>
+              <label class="quick-search">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>
+                <input
+                  id="document-search" form="document-filters"
+                  type="search"
+                  aria-label="搜索文稿"
+                  placeholder="搜索文稿"
+                  maxlength="200"
+                  aria-keyshortcuts="Control+K Meta+K"
+                />
+                <kbd aria-hidden="true" id="shortcut-key">Ctrl K</kbd>
+              </label>
+              <button id="upload" class="primary" type="button" {% if section in ['trash','nas'] %}hidden{% endif %}>
+                <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#upload"></use></svg>
+                上传{{ app[2] if app else "文件" }}
+              </button>
+              <input type="file" id="file-input" accept="{{ '.' + app[0] if app else '.docx,.xlsx,.pptx' }}" hidden />
+            </header>
+            {% if home or app %}
+            <div class="launchers">
+              {% for key, item in apps.items() if home or section == key %}
+              <button type="button" class="launcher create-blank {{ key }}" data-create="{{ item[0] }}" data-title="{{ item[1] }} {{ item[2] }}">
+                {{ artwork(key) }}
+                <span class="launch-label">新建{{ item[2] }}<small>{{ item[1] }}{% if home %} · {{ item[0]|upper }}{% endif %}</small></span>
+                <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#plus"></use></svg>
+              </button>
+              {% endfor %}
+              {% if app %}<span class="format-caption" id="upload-limit">{{ app[0]|upper }}</span>{% endif %}
+            </div>
+            {% endif %}
+            <p id="trash-policy" class="trash-policy" hidden></p>
+            <div class="browser-tools">
+              <div class="scope-line" {% if home %}hidden{% endif %}>
+                <p id="browser-scope" class="browser-scope"></p>
+                <span id="browser-total"></span>
+              </div>
+              <header class="browser-heading" {% if not home %}hidden{% endif %}>
+                <h2 id="browser-title">{{ "最近使用" if home else "全部文档" }}</h2>
+                {% if home %}<a href="/workspace/files?source=">全部 <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#arrow-right"></use></svg></a>{% endif %}
+              </header>
+              <form id="document-filters" class="document-filters" role="search">
+                <select id="document-sort" aria-label="排序">
+                  {% if home %}<option value="recent">最近使用</option>{% endif %}
+                  <option value="saved">最近保存</option>
+                  <option value="created">最近上传</option>
+                  <option value="name">文件名称</option>
+                </select>
+                <span id="trash-sort-label" hidden>按最近删除排序</span>
+                <div id="document-view" role="group" aria-label="显示方式">
+                  <button type="button" data-view="list" aria-pressed="true" title="列表视图" aria-label="列表视图">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/></svg>
+                  </button>
+                  <button type="button" data-view="cards" aria-pressed="false" title="卡片视图" aria-label="卡片视图">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                  </button>
+                </div>
+              </form>
+            </div>
+            <div id="document-bulk-bar" class="document-bulk-bar" role="group" aria-label="批量操作">
+              <label><input id="document-select-all" type="checkbox" />全选当前页</label>
+              <span id="document-selected" aria-live="polite">已选 0 份（仅当前页）</span>
+              <button id="document-selection-clear" class="text-button" type="button" disabled>取消选择</button>
+              <button id="document-bulk-trash" class="secondary danger" type="button" disabled>批量移入回收站</button>
+              <button id="document-bulk-restore" class="secondary" type="button" hidden disabled>批量恢复</button>
+              <button id="document-bulk-purge" class="secondary danger" type="button" hidden disabled>批量永久删除</button>
+            </div>
+            <p id="document-selection-hint" class="document-selection-hint">切换搜索、分组或页面会清空选择。</p>
+            <div id="document-operation-result" class="document-operation-result" hidden>
+              <p id="document-operation-status" role="status" aria-live="polite"></p>
+              <ul id="document-operation-errors"></ul>
+              <button id="document-operation-retry" class="secondary" type="button" hidden>重试失败及跳过项</button>
+              <button id="document-operation-undo" class="secondary" type="button" hidden>撤销移入回收站</button>
+              <button id="document-operation-view" class="secondary" type="button" hidden>返回来源文稿</button>
+              <button id="document-operation-refresh" class="secondary" type="button" hidden>刷新列表</button>
+            </div>
+            <div class="list-head" aria-hidden="true">
+              <span>文件名</span><span>来源</span><span>大小</span>
+              <span>{{ "删除时间" if section == "trash" else "保存时间" }}</span><span>操作</span>
+            </div>
+            <div
+              id="document-results"
+              class="document-results document-list"
+              aria-live="polite"
+            ></div>
+            <nav id="document-pagination" class="document-pagination" aria-label="文稿分页">
+              <span id="document-page"></span
+              ><button id="document-prev" class="secondary" type="button">
+                上一页</button
+              ><button id="document-next" class="secondary" type="button">
+                下一页
+              </button>
+            </nav>
+          </section>
+<dialog id="document-detail-dialog" aria-labelledby="document-detail-title">
+  <h2 id="document-detail-title"></h2>
+  <div id="document-detail-body"></div>
+  <form method="dialog"><button class="secondary">关闭</button></form>
+</dialog>

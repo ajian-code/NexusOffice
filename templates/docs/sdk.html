@@ -1,0 +1,43 @@
+<section id="sdk" class="docs-section">
+  <h2>浏览器 SDK</h2>
+  <p>在业务页面引入一个脚本即可使用。Word、Excel 和 PowerPoint 共用相同的方法，前端无需安装依赖。业务后端验证用户身份和权限后，按<a href="#grants">授权接口</a>为每人签发独立链接，原样返回 JSON。密钥留在后端。</p>
+  <div class="docs-code">
+    <div class="docs-code-head">HTML · 嵌入并保存</div>
+    <pre><code>&lt;button id="save" disabled&gt;保存&lt;/button&gt;
+&lt;button id="exit" disabled&gt;保存并关闭&lt;/button&gt;
+&lt;span role="status"&gt;&lt;/span&gt;
+&lt;iframe title="Office 文档" width="100%" height="760"&gt;&lt;/iframe&gt;
+&lt;script src="https://slides.example.com/static/nexus-office.js"&gt;&lt;/script&gt;
+&lt;script type="module"&gt;
+const status = document.querySelector('[role=status]');
+const save = document.querySelector('#save');
+const exit = document.querySelector('#exit');
+const response = await fetch('/api/documents/123/open', { method: 'POST' });
+if (!response.ok) throw new Error('无法打开文档');
+const grant = await response.json();
+const editor = NexusOffice.open(document.querySelector('iframe'), grant, event =&gt; {
+  if (event.type === 'ready') {
+    save.disabled = grant.mode !== 'edit';
+    exit.disabled = false;
+  }
+  if (event.type === 'saved') status.textContent = '已保存';
+  if (event.type === 'error') status.textContent = event.message || event.code;
+  if (event.type === 'closed') {
+    save.disabled = exit.disabled = true;
+    status.textContent = '已关闭';
+  }
+});
+const report = error =&gt; { status.textContent = error.message; };
+save.onclick = () =&gt; editor.save().catch(report);
+exit.onclick = () =&gt; editor.close().catch(report);
+&lt;/script&gt;</code></pre>
+  </div>
+  <p><code>/api/documents/123/open</code> 由业务系统实现。浏览器只收到 <code>id</code>、<code>fileId</code>、<code>mode</code>、<code>url</code> 和有效期字段。脚本地址和授权 URL 必须同源，宿主使用 HTTPS 或本机回环地址。请允许该服务加载脚本及 iframe。每个实例使用一个独立的 iframe。</p>
+  <ul>
+    <li>收到 <code>ready</code> 后按顺序调用。<code>await editor.save()</code> 返回当前请求匹配的保存回执，包含 <code>version</code> 和 <code>savedAt</code>。保存时发生的新修改需要再次保存。</li>
+    <li>编辑授权下，<code>await editor.setMode('view')</code> 先保存再原地预览。调用 <code>await editor.setMode('edit')</code> 返回编辑。只读授权不能升级。</li>
+    <li><code>await editor.close()</code> 在编辑时先保存，再关闭会话。只有收到匹配的 <code>closed</code> 才会移除 iframe。失败时保留页面，检查错误后重试。业务后端可随后撤销授权。</li>
+    <li>通过回调处理 <a href="#events">事件</a>。收到 <code>expiring</code> 后由业务后端执行<a href="#renewal">续期</a>。断线后等待新的 <code>ready</code>，超时请先核对已保存版本。示例未实现业务登录、续期和页面路由拦截。</li>
+  </ul>
+  <p>已有 postMessage 接入可以继续使用。请参阅<a href="#host">宿主联动与 PPT 定位</a>。</p>
+</section>

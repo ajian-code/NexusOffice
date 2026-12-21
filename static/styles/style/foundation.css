@@ -1,0 +1,250 @@
+:root {
+  color-scheme: light;
+  --ink: #26313f;
+  --muted: #727d8b;
+  --accent: #c95631;
+  --accent-hover: #ad4425;
+  --line: #e3e7ed;
+  --paper: #fff;
+  --canvas: #f5f6f8;
+  --soft: #faf8f6;
+  --danger: #bb384b;
+  --radius: 9px;
+  --control-height: 36px;
+  --button-height: 34px;
+  --compact-height: 32px;
+  --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --ui-size: 13px;
+  --section-size: 15px;
+  --title-size: 20px;
+  font-family: var(--ui-font);
+  font-size: var(--ui-size);
+  color: var(--ink);
+  background: var(--canvas);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  font-size: var(--ui-size);
+  line-height: 1.4;
+}
+button {
+  cursor: pointer;
+  white-space: nowrap;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+button,
+input,
+select {
+  border-radius: var(--radius);
+}
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #dfa68e;
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+input,
+select {
+  height: var(--control-height);
+  border: 1px solid #d7dde7;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 13px;
+  width: 100%;
+  min-width: 0;
+}
+input[type='search'] {
+  appearance: none;
+}
+select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23727d8b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px;
+  text-overflow: ellipsis;
+}
+input::placeholder {
+  color: #97a1af;
+}
+input:disabled,
+select:disabled {
+  color: var(--muted);
+  background-color: var(--canvas);
+  cursor: not-allowed;
+}
+label {
+  font-size: var(--ui-size);
+  font-weight: 500;
+}
+input:focus,
+select:focus {
+  border-color: var(--accent);
+}
+.primary,
+.secondary,
+.destructive {
+  height: var(--button-height);
+  padding: 0 16px;
+  font-size: var(--ui-size);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 4px #c9563115;
+}
+.primary:hover {
+  background: var(--accent-hover);
+}
+.secondary {
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.secondary:hover {
+  background: var(--soft);
+}
+.text-button {
+  padding: 6px 8px;
+  color: var(--muted);
+}
+.text-button:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+.destructive {
+  background: var(--danger);
+  color: #fff;
+}
+.danger {
+  color: var(--danger) !important;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: block;
+  flex-shrink: 0;
+}
+.brand-wordmark {
+  display: flex;
+  align-items: baseline;
+  font:
+    600 18px 'Avenir Next',
+    'Trebuchet MS',
+    sans-serif;
+  letter-spacing: -0.8px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 400px;
+}
+.library {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  padding: 27px 18px 16px;
+  min-height: 0;
+}
+.brand {
+  color: inherit;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 15px;
+  letter-spacing: 0.2px;
+  padding: 0 7px 36px;
+}
+.library-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  margin-bottom: 15px;
+}
+.library-heading h2 {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.library-heading span {
+  font:
+    12px ui-monospace,
+    monospace;
+  color: var(--muted);
+}
+.upload {
+  width: 100%;
+  height: var(--button-height);
+  margin-bottom: 20px;
+}
+#files.files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+}
+.file {
+  padding: 14px 11px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  width: 100%;
+  min-height: 70px;
+}
+.file:hover {
+  background: var(--soft);
+}
+.file[aria-current='true'] {
+  background: #fcf0e9;
+  border-color: #efd7ca;
+}

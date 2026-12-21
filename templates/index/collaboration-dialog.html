@@ -1,0 +1,42 @@
+<dialog id="collaboration-dialog" aria-labelledby="collaboration-title">
+      <div class="dialog-heading">
+        <h2 id="collaboration-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#users"></use></svg>邀请协作</h2>
+        <button class="close-dialog text-button" aria-label="关闭">×</button>
+      </div>
+      <form id="invite-form">
+        <label for="participant-name">邀请对象（可选）</label
+        ><input id="participant-name" placeholder="留空由对方填写昵称" maxlength="40" /><label
+          for="invite-mode"
+          >访问权限</label
+        ><select id="invite-mode">
+          <option value="edit">共同编辑</option>
+          <option value="view">只读预览</option></select
+        >
+        <label class="invite-permission"><input type="checkbox" id="invite-download" checked />允许下载和复制</label>
+        <button id="create-invite" type="submit" class="primary">
+          复制邀请链接
+        </button>
+      </form>
+      <div id="invite-result" class="invite-result" hidden>
+        <label for="invite-url">一次性邀请 · 60 秒内加入</label>
+        <div class="copy-row">
+          <input id="invite-url" readonly /><button
+            id="copy-invite"
+            class="secondary"
+          >
+            复制
+          </button>
+        </div>
+      </div>
+      <p id="invite-error" class="error" role="alert" hidden></p>
+      <h3 class="access-title">协作成员</h3>
+      <div id="grants" class="grants"></div>
+    </dialog>
+<dialog id="guest-dialog" aria-labelledby="guest-title">
+  <form method="dialog">
+    <h2 id="guest-title">加入协作</h2>
+    <label for="guest-name">你的昵称</label>
+    <input id="guest-name" maxlength="40" required autofocus placeholder="向协作者显示的名字" />
+    <button class="primary" value="join">加入</button>
+  </form>
+</dialog>

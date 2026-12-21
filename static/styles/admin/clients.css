@@ -1,0 +1,240 @@
+.credential-card button {
+  width: 100%;
+  margin-top: 12px;
+}
+.admin-page #client-confirm-description {
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1050px) {
+  .client-columns,
+  .client-row {
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) 130px;
+    gap: 16px;
+  }
+  .client-columns > span:last-child {
+    display: none;
+  }
+  .client-actions {
+    grid-column: 2/-1;
+    justify-content: flex-start;
+    margin-top: 0;
+  }
+  .client-manager {
+    padding: 40px 25px;
+  }
+  .client-row {
+    padding: 22px;
+  }
+}
+@media (max-width: 600px) {
+  .admin-topbar {
+    padding: 0 20px;
+    height: 66px;
+  }
+  .admin-topbar nav {
+    gap: 8px;
+  }
+  .admin-topbar #admin-account {
+    display: none;
+  }
+  .admin-brand {
+    font-size: 13px;
+    gap: 8px;
+  }
+  .admin-topbar nav a {
+    font-size: 11px;
+  }
+  .client-manager {
+    padding: 30px 18px;
+  }
+  .manager-heading {
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .manager-heading h1 {
+    font-size: 26px;
+  }
+  .client-columns {
+    display: none;
+  }
+  .client-row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 16px;
+    padding: 20px;
+  }
+  .client-origins {
+    grid-column: 2/-1;
+    grid-row: 2;
+  }
+  .client-status {
+    align-items: flex-end;
+  }
+  .client-status small {
+    font-size: 9px;
+  }
+  .client-actions {
+    grid-row: 3;
+  }
+  .credential-card {
+    padding: 16px;
+  }
+  .admin-page dialog {
+    padding: 24px;
+  }
+}
+
+.admin-page {
+  background: var(--canvas);
+}
+.admin-topbar {
+  height: 76px;
+}
+.admin-topbar nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.admin-topbar nav .icon {
+  width: 15px;
+  height: 15px;
+}
+.client-columns::before {
+  content: '';
+}
+.client-row {
+  min-height: 108px;
+}
+.client-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  color: var(--accent);
+  font:
+    600 18px 'Avenir Next',
+    sans-serif;
+}
+.client-row:nth-child(2n) .client-mark {
+  background: #eaf0ed;
+  color: #567b6a;
+}
+.client-count {
+  background: #fff;
+  min-width: 29px;
+  text-align: center;
+}
+.manager-heading h1 {
+  font-size: 32px;
+}
+.client-table {
+  box-shadow: 0 4px 24px #26313f04;
+}
+.client-row:hover {
+  background: #f8faff;
+}
+.client-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.client-actions .icon {
+  width: 14px;
+  height: 14px;
+}
+.status-badge {
+  border: 1px solid #dbe9df;
+}
+.status-badge.disabled {
+  border-color: #e3e7ed;
+}
+@media (max-width: 1050px) {
+  .client-mark {
+    width: 40px;
+    height: 40px;
+  }
+  .client-actions {
+    grid-column: 2/-1;
+  }
+}
+@media (max-width: 760px) {
+  .admin-topbar {
+    padding: 0 22px;
+  }
+  .admin-topbar nav {
+    gap: 10px;
+  }
+}
+@media (max-width: 600px) {
+  .admin-topbar {
+    height: 66px;
+    padding: 0 18px;
+  }
+  .admin-topbar nav a .icon,
+  .admin-topbar nav button .icon {
+    display: none;
+  }
+  .admin-brand {
+    gap: 8px;
+  }
+  .client-mark {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+  .client-row {
+    gap: 13px;
+  }
+  .client-status {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .manager-heading h1 {
+    font-size: 27px;
+  }
+  .client-identity strong {
+    font-size: 13px;
+  }
+}
+.settings-shell {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  min-height: calc(100dvh - 76px);
+}
+.settings-nav {
+  border-right: 1px solid var(--line);
+  padding: 46px 22px;
+  background: var(--paper);
+}
+.settings-nav h2 {
+  font-size: 14px;
+  margin: 0 14px 20px;
+  color: var(--muted);
+}
+.settings-nav nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.settings-nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 13px 14px;
+  text-align: left;
+  font-size: 13px;
+  border-radius: 7px;
+}
+.settings-nav button[aria-current='page'] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.settings-nav button:hover {
+  color: var(--ink);
+}

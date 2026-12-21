@@ -1,0 +1,106 @@
+<section id="recovery" class="docs-section">
+          <h2>历史与回收站</h2>
+          <h3>查询与分页</h3>
+          <p>
+            <code>GET /api/v1/files</code>
+            默认返回当前调用方的有效文稿数组。传入
+            <code>page</code> 后返回分页对象；管理员工作台可以查询全部调用方。
+          </p>
+          <div class="docs-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>查询参数</th>
+                  <th>规则</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>page</code> / <code>pageSize</code></td>
+                  <td>页码从 1 开始，每页默认 30，最大 100。</td>
+                </tr>
+                <tr>
+                  <td><code>search</code></td>
+                  <td>按文稿名称搜索。</td>
+                </tr>
+                <tr>
+                  <td><code>clientId</code></td>
+                  <td>调用方筛选；业务 Key 仍只能查询自己的文稿。</td>
+                </tr>
+                <tr>
+                  <td><code>sort</code></td>
+                  <td>
+                    <code>saved</code> 最近保存（默认）、<code>created</code>
+                    最近上传、<code>name</code> 名称。
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>deleted=true</code></td>
+                  <td>查询回收站；默认只查询有效文稿。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="docs-code">
+            <div class="docs-code-head">JSON · 分页响应</div>
+            <pre><code>{"items": [], "total": 0, "page": 1, "pageSize": 20, "trashRetentionDays": 30}</code></pre>
+          </div>
+          <p>
+            文稿元数据另包含 <code>createdAt</code> 上传时间与
+            <code>deletedAt</code> 删除时间，单位为 Unix
+            秒；有效文稿的
+            <code>deletedAt</code> 为 null。
+          </p>
+          <h3>历史版本</h3>
+          <p>仅托管文稿支持 nexus office 历史库，第三方文稿的历史由所属业务系统维护。
+            在工作台的“更多操作 → 历史版本”中查看、下载或恢复文稿。
+            不在外部嵌入页面开放管理员历史接口。加载失败时仍可查询历史元数据，下载和恢复要求对应存储可读。
+          </p>
+          <p>
+            每次内容发生变化的成功保存生成历史记录，返回
+            <code>id</code
+            >、<code>version</code>、<code>size</code>、<code>savedAt</code>、<code>displayName</code>、<code
+              >source</code
+            >
+            和 <code>current</code>。<code>versionId</code> 使用历史记录的
+            <code>id</code>，不是内容哈希。
+            同时返回 <code>currentRevision</code>（当前内容变更计数）；保存记录用户不代表协作内容的唯一作者。
+          </p>
+          <div class="docs-code">
+            <div class="docs-code-head">HTTP · 恢复历史版本（调用方 Key 或管理员会话）</div>
+            <pre><code>POST /api/v1/files/{fileId}/versions/{versionId}/restore
+Content-Type: application/json
+
+{"expectedRevision": 3}</code></pre>
+          </div>
+          <p><code>expectedRevision</code> 必填，取自本次历史查询返回的 <code>currentRevision</code>。
+            确认期间发生保存或恢复时返回 <code>409 FILE_VERSION_CONFLICT</code>，重新获取历史并确认，不能自动覆盖重试。
+            缺少请求体或修订号返回 <code>422 INVALID_INPUT</code>。
+            当前采用先结束编辑再恢复的服务端约束，未启用编辑中的原生恢复握手。</p>
+          <p>
+            默认保留每份文稿最近 20
+            条历史（包含上传原件及当前内容记录），范围 2–200 条；当前没有按天过期或 10 分钟检查点策略。
+            恢复生成一条新记录并按保留数量清理，不能保证恢复前内容仍可回退；成功后撤销已有授权，需重新打开。存在有效编辑会话时返回
+            <code>409 FILE_IN_USE</code
+            >，先保存并结束编辑会话再恢复。
+          </p>
+          <p>原件与历史对象集中在同一文稿目录，当前内容只记录引用，不另存副本。目录规则及不兼容升级说明见
+            <a href="#storage-layout">托管文稿目录</a>。</p>
+          <h3>删除与恢复</h3>
+          <p>历史列表返回 <code>canDelete</code>。可删除的旧版本提供“删除”操作，确认后永久移除该条记录，无法撤销。
+            调用 <code>DELETE /api/v1/files/{fileId}/versions/{versionId}</code>，无需请求体，成功返回 <code>204</code>。
+            沿用历史查询的调用方权限；上传原件以及内容哈希与当前文稿相同的版本返回 <code>409 VERSION_PROTECTED</code>，
+            版本不存在返回 <code>404 VERSION_NOT_FOUND</code>。服务端在删除时重新检查保护条件。
+            删除不改变当前文稿或中断编辑；仅清理没有该文稿的原件、当前内容或历史引用的内容对象，清理失败由后台重试，
+            因此删除记录不保证立即释放对应文件大小的空间。</p>
+          <p>需要批量清理时，勾选多条记录或“全选可删除版本”，点击“删除所选”并核对数量后确认。
+            接口为 <code>POST /api/v1/files/{fileId}/versions/delete</code>，JSON 请求体为
+            <code>{"versionIds":["版本ID1","版本ID2"]}</code>，每次接受 1～200 个 ID，重复 ID 去重处理。
+            成功返回 <code>204</code>。整批沿用单条删除的权限与保护规则，在同一事务中校验并删除记录；
+            任一版本不存在、属于其他文稿或受保护时，整批拒绝，不会部分删除。
+            存储对象清理在记录删除后执行，失败由后台重试。</p>
+          <p>
+            文稿移入回收站后，默认保留 30
+            天；清理任务每小时运行。恢复文件不会恢复旧授权，需要重新签发。永久删除仅允许操作回收站文稿，删除后清理该文稿的内容对象。回收站文稿与历史仍计入调用方存储用量。
+          </p>
+        </section>

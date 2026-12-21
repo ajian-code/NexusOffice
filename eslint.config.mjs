@@ -1,0 +1,63 @@
+export default [
+  {
+    files: ["**/*.js", "**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      globals: Object.fromEntries(
+        [
+          "getSelection",
+          "addEventListener",
+          "Option",
+          "crypto",
+          "Buffer",
+          "setImmediate",
+          "process",
+          "window",
+          "document",
+          "location",
+          "history",
+          "sessionStorage",
+          "navigator",
+          "fetch",
+          "Headers",
+          "URL",
+          "URLSearchParams",
+          "FormData",
+          "Blob",
+          "Response",
+          "Request",
+          "AbortController",
+          "setTimeout",
+          "clearTimeout",
+          "setInterval",
+          "clearInterval",
+          "IntersectionObserver",
+          "requestAnimationFrame",
+          "cancelAnimationFrame",
+          "performance",
+          "console",
+          "MutationObserver",
+          "FileReader",
+          "atob",
+          "btoa",
+        ].map((n) => [n, "readonly"]),
+      ),
+    },
+    rules: {
+      "no-undef": "error",
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "CallExpression[callee.object.object.name='ctx'][callee.object.property.name='state']",
+          message: "State contains data; call behavior through its controller.",
+        },
+      ],
+      "no-unused-vars": [
+        "error",
+        { args: "none", varsIgnorePattern: "^_", caughtErrors: "none" },
+      ],
+    },
+  },
+];

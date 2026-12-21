@@ -1,0 +1,196 @@
+<section id="external" class="docs-section">
+          <h2>调用方自有文稿</h2>
+          <p>
+            文件继续保存在你的磁盘、数据库或对象存储中，nexus office
+            通过你的文件接口读取与回存，持久化接入元数据，并在回存前保存恢复副本。
+            未确认副本按内容独立保留 7 天，成功保存只清理对应内容；它不是调用方文件的完整历史或备份。
+            编辑引擎在协作期间会使用必要的临时缓存。副本下载与恢复流程见<a href="#save-recovery">异常恢复</a>。
+          </p>
+          <h3>编辑权限归属</h3>
+          <p>
+            nexus office 管理员管理服务，不能代替业务用户取得外部文稿的编辑权限。管理员工作台仅预览外部文稿；
+            编辑授权与续期必须由文件所属调用方后端使用 API Key 发起，工作台请求返回
+            <code>403 BUSINESS_AUTH_REQUIRED</code>。托管文稿的管理员编辑不受影响。
+          </p>
+          <p>
+            业务后端先核验当前用户、租户与文稿权限，再签发并记录 grantId 对应的编辑会话；关闭、撤权和到期时同步撤销。
+            不得把“存在其他活跃编辑者”作为另一个用户获得编辑权限的依据。
+          </p>
+          <h3>1. 授权文件接口地址</h3>
+          <p>
+            在<a href="/settings#keys">API Key 设置</a>的“文件接口地址”填写文件
+            API 的 origin，例如
+            <code>https://api.example.com</code
+            >。它与业务前端的“允许嵌入地址”分别配置。<code>readUrl</code> 和
+            <code>writeUrl</code> 都必须属于已授权的接口地址。
+          </p>
+          <h3>2. 登记文件</h3>
+          <div class="docs-endpoint">
+            <span class="method post">POST</span
+            ><code>/api/v1/files/external</code>
+          </div>
+          <div class="docs-code">
+            <div class="docs-code-head">cURL · 登记调用方文件</div>
+            <pre><code>curl --fail-with-body "$NEXUS_URL/api/v1/files/external" \
+  -H "X-Client-Id: $NEXUS_CLIENT_ID" \
+  -H "Authorization: Bearer $NEXUS_API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "externalId": "business-file-123",
+    "name": "季度报告.pptx",
+    "version": "v1",
+    "size": 123456,
+    "readUrl": "https://api.example.com/files/123/content",
+    "writeUrl": "https://api.example.com/files/123/content",
+    "callbackToken": "replace-with-your-file-api-token"
+  }'</code></pre>
+          </div>
+          <div class="docs-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>字段</th>
+                  <th>规则</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>externalId</code></td>
+                  <td>
+                    必填，1–200 字符。同一调用方的同一 externalId 对应稳定的
+                    nexus office ID。记录在回收站时，成功重新登记会恢复该记录并检查文稿数量限额；旧授权不会恢复。
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>name</code></td>
+                  <td>必填，1–200 字符，文件名以 .docx、.xlsx 或 .pptx 结尾，不含路径。同一 externalId 须保持文件格式。</td>
+                </tr>
+                <tr>
+                  <td><code>version</code></td>
+                  <td>
+                    必填，1–128
+                    字符，可用字母、数字、下划线、点、冒号、短横线。须与读取接口
+                    ETag 一致。
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>size</code></td>
+                  <td>
+                    必填，正整数，须为文件的准确字节数，并符合服务大小限制。
+                  </td>
+                </tr>
+                <tr>
+                  <td><code>versionPolicy</code></td>
+                  <td>可选，latest（默认）或 pinned。latest 允许打开冲突时请求业务端刷新；
+                    pinned 用于指定历史版本，不显示刷新最新版本按钮。两种模式读取都严格校验 version，绝不静默替换内容。
+                    详细流程见<a href="#external-refresh">外部版本同步</a>。</td>
+                </tr>
+                <tr>
+                  <td><code>readUrl</code></td>
+                  <td>必填，可从 nexus office 后端访问的完整 HTTP(S) 文件地址。</td>
+                </tr>
+                <tr>
+                  <td><code>writeUrl</code></td>
+                  <td>可选。省略时该文件只能预览。</td>
+                </tr>
+                <tr>
+                  <td><code>businessUrl</code></td>
+                  <td>可选，业务文稿页面的完整 HTTP(S) 地址，origin 必须在调用方允许嵌入地址中。
+                    工作台显示“前往业务系统编辑”；省略时显示返回业务系统的提示。不要在地址中携带长期凭据。</td>
+                </tr>
+                <tr>
+                  <td><code>callbackToken</code></td>
+                  <td>
+                    可选，16–2048 字符，调用方文件接口负责验证的 Bearer 凭据。与
+                    nexus office API Key 用途不同。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            登记时服务会实际读取并验证 Office 文件内容、大小与版本。成功返回
+            <code>201</code> 和文稿元数据，然后使用返回的 <code>id</code> 按<a
+              href="#grants"
+              >授权接口</a
+            >签发 iframe 链接。
+          </p>
+          <h3>3. 实现文件读取与保存</h3>
+          <div class="docs-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>操作</th>
+                  <th>nexus office 请求</th>
+                  <th>文件接口响应</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>读取</td>
+                  <td>
+                    <code>GET readUrl</code><br /><code>If-Match: "v1"</code>
+                  </td>
+                  <td>200、原格式的文件字节、<code>ETag: "v1"</code></td>
+                </tr>
+                <tr>
+                  <td>保存</td>
+                  <td>
+                    <code>PUT writeUrl</code><br /><code>If-Match: "v1"</code
+                    ><br /><code>Idempotency-Key: …</code><br />请求体为对应格式的文件字节，Content-Type 随扩展名变化。以下示例使用 PPTX。
+                  </td>
+                  <td>200 或 204，并返回新版本，如 <code>ETag: "v2"</code></td>
+                </tr>
+                <tr>
+                  <td>版本冲突</td>
+                  <td>请求版本与当前版本不同</td>
+                  <td>409 或 412，不覆盖文件</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="docs-code">
+            <div class="docs-code-head">HTTP · 文件保存请求示例</div>
+            <pre><code>PUT /files/123/content HTTP/1.1
+Authorization: Bearer &lt;callbackToken&gt;
+If-Match: "v1"
+Idempotency-Key: &lt;本次保存的幂等标识&gt;
+Content-Type: application/vnd.openxmlformats-officedocument.presentationml.presentation
+
+&lt;PPTX 二进制内容&gt;</code></pre>
+          </div>
+          <p>
+            提供 <code>callbackToken</code> 时，读取与保存均携带 Bearer
+            头。也可使用有效期覆盖编辑会话的签名 URL；服务不跟随重定向。ETag
+            必须为强版本标识，例如 <code>"v2"</code>，不使用 <code>W/</code> 弱
+            ETag。
+          </p>
+          <p>
+            文件接口返回 401 或 403 时，nexus office 返回 <code>502 EXTERNAL_AUTH_REJECTED</code>，表示业务文件读写授权被拒绝，
+            不表示 nexus office 管理员登录失效。请从业务系统重新授权或由业务后端刷新失效的回调凭据，不要反复盲重试。
+            409/412 表示版本冲突；超时和其他失败返回 <code>EXTERNAL_FILE_UNAVAILABLE</code>，修复连接后可有限重试。
+          </p>
+          <p>
+            编辑上下文中的 <code>saveError</code> 为 <code>{code, at}</code> 或 null，at 为服务端 Unix 秒时间。
+            页面在保存回执核验及轮询中发现新错误时结束“保存中”，并向宿主发送带具体 code 的 <code>error</code>（stage 为 save）。
+            同一失败记录在当前页面去重；存在保存错误时，不会用协作者此前的版本确认本次失败保存。
+            新页面以打开时的错误时间为基线，不把历史错误重新报告为本次失败，恢复副本提示仍保留。
+            成功回写后清除此错误，只有成功确认的相同内容才会清理对应恢复副本。过期授权不能下载恢复副本；
+            重新取得 edit 且 allowDownload 的授权后，可下载副本，在业务端比较最新版本并合并恢复。
+          </p>
+          <p>
+            文件接口须原子地比较版本、保存内容并生成新 ETag，并按
+            <code>Idempotency-Key</code> 返回重复保存的同一结果。应先查询幂等记录，再检查
+            If-Match。回存确认后 nexus office 才更新版本；响应丢失时业务端可能已经提交，
+            重复请求应返回此前的成功结果，不能因旧 If-Match 再次报版本冲突。
+          </p>
+          <p>
+            grant 续期不会刷新 callbackToken 或签名 URL；需更新这些凭据时，用同一
+            <code>externalId</code>、当前版本及准确大小重新登记完整配置。
+            version、readUrl、writeUrl、callbackToken 或 versionPolicy 变更会撤销旧授权，需重新签发；
+            有有效编辑会话（包括暂时断线）时禁止这些变更，存在未确认恢复副本时须先协调恢复。
+            同一配置重复登记不会撤销授权。不要把重新登记作为绕过编辑权限、冲突保护或保存失败的手段。
+            外部文件不支持下载“原上传文件”的历史副本。
+          </p>
+        </section>
+{% include 'docs/external-refresh.html' %}

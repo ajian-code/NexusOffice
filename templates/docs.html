@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="nexus office 接入文档：API Key 鉴权、文稿上传、调用方自有文件、预览与编辑、多人协作及保存事件。"
+    />
+    <title>接入文档 · nexus office</title>
+    <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/office.css" />
+    <link rel="stylesheet" href="/static/docs.css" />
+    <script src="/static/docs.js" defer></script>
+  </head>
+  <body class="docs-page">
+    <a class="docs-skip" href="#content">跳转到正文</a>
+    <header class="docs-header">
+      <a class="docs-brand" href="/" aria-label="nexus office 首页"
+        ><img class="brand-mark" src="/static/logo.svg" alt="" /><span
+          class="brand-wordmark"
+          >nexus office</span
+        ><span class="docs-label">开发者文档</span></a
+      >
+      <nav aria-label="文档导航">
+        <a href="/settings">管理控制台</a
+        ><a href="/workspace">工作台</a>
+      </nav>
+    </header>
+    <div class="docs-layout">
+      <aside class="docs-sidebar">
+        <input type="search" id="chapter-filter" placeholder="搜索章节" aria-label="搜索章节" />
+        <p id="chapter-empty" hidden role="status">没有匹配的章节</p>
+        <nav aria-label="章节目录">
+          <a href="#overview" aria-current="location">概览</a
+          ><a href="#quickstart">快速开始</a><a href="#sdk">浏览器 SDK</a
+          ><a href="#authentication">鉴权与权限</a><a href="#files">文稿接口</a
+          ><a href="#recovery">历史与回收站</a
+          ><a href="#grants">预览与编辑授权</a
+          ><a href="#renewal">授权续期</a
+          ><a href="#external">调用方自有文稿</a
+          ><a href="#collaboration">多人协作与保存</a
+          ><a href="#events">前端事件</a><a href="#host">宿主联动</a
+          ><a href="#errors">错误码</a><a href="#deployment">部署与服务设置</a
+          ><a href="#faq">常见问题</a>
+        </nav>
+      </aside>
+      <main id="content" class="docs-content">
+        {% include 'docs/overview.html' %} {% include 'docs/quickstart.html' %}
+        {% include 'docs/sdk.html' %}
+        {% include 'docs/authentication.html' %} {% include 'docs/files.html' %}
+        {% include 'docs/recovery.html' %} {% include 'docs/grants.html' %} {%
+        include 'docs/renewal.html' %} {% include 'docs/external.html' %} {%
+        include 'docs/collaboration.html' %} {% include 'docs/events.html' %} {%
+        include 'docs/host.html' %} {% include 'docs/errors.html' %} {% include
+        'docs/deployment.html' %} {% include 'docs/faq.html' %}
+        <footer class="docs-footer">
+          <span>nexus office · 开发者文档</span
+          ><a href="/settings">前往管理控制台 →</a>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>

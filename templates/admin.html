@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>nexus office · 设置</title>
+    <link rel="icon" href="/static/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/style.css" />
+    <link rel="stylesheet" href="/static/admin.css" />
+    <link rel="stylesheet" href="/static/office.css" />
+    <link rel="stylesheet" href="/static/operations.css" />
+    <link rel="stylesheet" href="/static/storage-browser.css" />
+    <link rel="stylesheet" href="/static/styles/admin/console.css" />
+    <link rel="stylesheet" href="/static/styles/admin/sign-in.css" />
+    <script src="/static/admin.js" type="module"></script>
+  </head>
+  <body class="admin-page">
+    <header class="admin-topbar">
+      <a class="admin-brand" href="/"
+        ><img class="brand-mark" src="/static/logo.svg" alt="" /><span
+          class="brand-wordmark"
+          >nexus office</span
+        ></a
+      >
+      <nav aria-label="管理导航">
+        <a href="/docs">接入文档</a
+        ><a id="workspace-link" href="/workspace" hidden
+          ><svg class="icon" aria-hidden="true">
+            <use href="/static/icons.svg#file-list"></use></svg
+          >工作台</a
+        ><span id="admin-account" hidden></span
+        ><button id="admin-logout" class="text-button" hidden>
+          <svg class="icon" aria-hidden="true">
+            <use href="/static/icons.svg#log-out"></use></svg
+          >退出
+        </button>
+      </nav>
+    </header>
+    <main>
+      {% include 'admin/admin-login.html' %}
+      <div id="settings-shell" class="settings-shell" hidden>
+        <aside class="settings-nav">
+          <h2>管理控制台</h2>
+          <nav aria-label="设置分类">
+            <button type="button" data-settings-tab="status">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                <path d="M2 12h5l3-8 4 16 3-8h5"></path></svg
+              >运行状态
+            </button>
+            <button type="button" data-settings-tab="audit">
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/icons.svg#file-text"></use></svg
+              >操作记录
+            </button>
+            <button type="button" data-settings-tab="keys">
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/icons.svg#key-round"></use></svg
+              >应用接入
+            </button>
+            <button type="button" data-settings-tab="storage">
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/icons.svg#folder"></use></svg
+              >文件存储
+            </button>
+            <button type="button" data-settings-tab="database">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+                <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"></path>
+              </svg>数据库
+            </button>
+            <button type="button" data-settings-tab="general">
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/icons.svg#settings-2"></use></svg
+              >通用设置
+            </button>
+          </nav>
+        </aside>
+        <div class="settings-content">
+          <p id="admin-notice" class="admin-notice" role="status" hidden></p>
+          {% include 'admin/status-panel.html' %}
+          {% include 'admin/audit-panel.html' %}
+          {% include 'admin/client-manager.html' %}
+          {% include 'admin/storage-settings.html' %}
+          {% include 'admin/database.html' %}
+          {% include 'admin/general-settings.html' %}
+        </div>
+      </div>
+    </main>
+    {% include 'admin/audit-dialog.html' %}
+    {% include 'admin/client-dialog.html' %}
+    {% include 'admin/key-dialog.html' %}
+    {% include 'admin/client-confirm-dialog.html' %}
+    {% include 'admin/storage-delete-dialog.html' %}
+  </body>
+</html>

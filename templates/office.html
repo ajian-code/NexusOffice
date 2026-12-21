@@ -1,0 +1,11 @@
+{% set apps = {
+  'word': ('docx', 'Word', '文档', 'W'),
+  'excel': ('xlsx', 'Excel', '工作簿', 'X'),
+  'powerpoint': ('pptx', 'PowerPoint', '演示文稿', 'P')
+} %}
+{% macro artwork(key) %}
+  <span class="paper-art {{ key }}" aria-hidden="true">
+    <span class="paper-sheet"><i></i></span>
+    <span class="app-stamp">{{ apps[key][3] }}</span>
+  </span>
+{% endmacro %}

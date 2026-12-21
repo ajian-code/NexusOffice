@@ -1,0 +1,1 @@
+LOCK_SECONDS = 30 * 60

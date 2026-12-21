@@ -1,0 +1,80 @@
+<aside id="library" class="library">
+  <div class="library-top">
+    {% if section == 'nas' %}
+    <button id="nas-drawer-toggle" type="button" aria-controls="nas-quick" aria-label="快捷访问">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+    </button>
+    {% endif %}
+    <a id="home-link" class="brand" href="/workspace" aria-label="nexus office 首页">
+      <img class="brand-mark" src="/static/logo.svg" alt="" />
+      <span class="brand-wordmark">nexus office</span>
+    </a>
+    <button id="dismiss-library" type="button" aria-label="收起导航">×</button>
+  </div>
+  <div class="library-heading editor-library-heading">
+    <h2 id="library-scope">当前分组</h2>
+    <span id="file-count">0</span>
+  </div>
+  <div class="caller-navigation">
+    <nav class="suite-nav" aria-label="办公导航">
+      <a class="library-link" href="/workspace" aria-current="{{ 'page' if home else 'false' }}">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>
+        工作台
+      </a>
+      <a id="documents-nav" class="library-link" href="/workspace/files?source=">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#folder"></use></svg>
+        全部文档<span id="all-file-count" class="caller-count" {% if app or section == "nas" %}hidden{% endif %}></span>
+      </a>
+      <a href="/workspace/nas" id="nas-browse" class="library-link" aria-current="{{ 'page' if section == 'nas' else 'false' }}">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 12h18M7 8h1m-1 8h1m6 0h3"/></svg>
+        NAS 文件
+      </a>
+      <a id="trash-nav" class="library-link" href="/workspace/trash">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18m-12 0V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+        回收站<span id="trash-file-count" class="caller-count" {% if app or section == "nas" %}hidden{% endif %}></span>
+      </a>
+    </nav>
+    <nav class="suite-nav app-nav" aria-label="办公应用">
+      <h2>办公应用</h2>
+      {% for key, item in apps.items() %}
+      <a class="library-link {{ key }}" href="/workspace/{{ key }}" aria-current="{{ 'page' if app == item else 'false' }}">
+        <span class="app-stamp" aria-hidden="true">{{ item[3] }}</span>{{ item[1] }}
+      </a>
+      {% endfor %}
+    </nav>
+    <section class="source-filter" {% if home or section == "nas" %}hidden{% endif %}>
+      <h2 id="caller-heading" class="caller-heading">文稿来源</h2>
+      <button id="source-all" class="library-link" type="button">全部来源<span id="source-file-count" class="caller-count"></span></button>
+      <input id="caller-search" type="search" placeholder="查找来源应用" aria-label="查找来源应用名称或 ID" maxlength="200" />
+      <nav id="caller-groups" class="caller-groups" aria-label="来源应用分组"></nav>
+      <p id="caller-no-results" class="caller-no-results" hidden>未找到来源应用</p>
+    </section>
+  </div>
+  <nav id="files" class="files" aria-label="当前分组本页文稿"></nav>
+  <nav class="library-nav" aria-label="工作台导航">
+          <a id="admin-link" class="library-link" href="/settings" hidden>
+            <svg class="icon" aria-hidden="true">
+              <use href="/static/icons.svg#settings-2"></use>
+            </svg>
+            设置
+          </a>
+        </nav>
+        <div class="library-footer">
+          <span
+            id="account-avatar"
+            class="account-avatar"
+            aria-hidden="true"
+          ></span>
+          <span id="tenant-name" class="account-name"></span>
+          <button
+            id="logout"
+            class="account-logout"
+            aria-label="退出"
+            title="退出登录"
+          >
+            <svg class="icon" aria-hidden="true">
+              <use href="/static/icons.svg#log-out"></use>
+            </svg>
+          </button>
+        </div>
+      </aside>

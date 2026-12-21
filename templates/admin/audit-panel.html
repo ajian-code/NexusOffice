@@ -1,0 +1,40 @@
+<section id="audit-panel" class="settings-panel" hidden>
+            <div class="manager-heading">
+              <h1>操作记录</h1>
+              <button id="audit-refresh" class="secondary">刷新</button>
+            </div>
+            <form id="audit-filters" class="audit-filters" role="search">
+              <input
+                id="audit-search"
+                type="search"
+                placeholder="用户、文稿或请求 ID"
+                aria-label="搜索操作记录"
+                maxlength="200"
+              />
+              <select id="audit-client" aria-label="来源应用">
+                <option value="">所有来源应用</option>
+              </select>
+              <select id="audit-action" aria-label="操作">
+                <option value="">所有操作</option>
+              </select>
+              <select id="audit-result" aria-label="结果">
+                <option value="important">异常与重要操作</option>
+                <option value="">所有结果</option>
+                <option value="failed">失败</option>
+              </select>
+            </form>
+            <div class="audit-columns" aria-hidden="true">
+              <span>操作 / 时间</span><span>文稿</span
+              ><span>用户 / 来源应用</span> <span>结果</span><span></span>
+            </div>
+            <div
+              id="audit-results"
+              class="audit-results"
+              aria-live="polite"
+            ></div>
+            <nav class="operations-pagination" aria-label="操作记录分页">
+              <span id="audit-page"></span
+              ><button id="audit-prev" class="secondary">上一页</button
+              ><button id="audit-next" class="secondary">下一页</button>
+            </nav>
+          </section>

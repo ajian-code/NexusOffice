@@ -1,0 +1,186 @@
+<section id="host" class="docs-section">
+  <h2>宿主保存与对象定位</h2>
+  <p>
+    Word、Excel 和 PPT 均支持原地预览。需要由宿主管理预览／编辑切换时，在嵌入 URL 上添加 <code>hostModeSwitch=1</code>。
+    工具栏通过 <code>modeRequested</code> 事件的顶层字段 <code>requestedMode</code>
+    返回 <code>view</code> 或 <code>edit</code>。宿主校验 origin、source、fileId 和 grantId，
+    当前处于编辑态时先保存并等待确认。已有编辑授权可原地切换视图；
+    只读授权升级为编辑时，仍须关闭当前会话，由业务后端重新校验权限并签发新授权。
+    视图切换不改变授权，编辑授权仍计入编辑连接；替换文稿前仍须关闭会话。
+    保存未确认时不要销毁当前编辑页面。
+  </p>
+  <h3>安全关闭</h3>
+  <p>推荐使用<a href="#sdk">浏览器 SDK</a>。使用原始协议时，按保存指令的格式发送 <code>type: "close"</code> 和唯一 <code>requestId</code>，保留 <code>source</code>、<code>fileId</code> 和 <code>grantId</code>。等待匹配的 <code>closed</code> 后再销毁页面。单独的 <code>saved</code> 不能证明会话已关闭。收到错误、超时或断线时保留页面，核对版本后重试。</p>
+  <h3>原地切换视图</h3>
+  <p>
+    保存确认后发送顶层字段 <code>type: "viewMode"</code>、<code>mode: "view" | "edit"</code>、
+    <code>requestId</code> 和 <code>hostModeSwitch</code>（是否显示切换按钮），并携带当前
+    <code>fileId</code>、<code>grantId</code>。等待匹配 requestId 的
+    <code>viewModeChanged</code>，只有 <code>success: true</code> 才能切换业务步骤。
+    切换期间应禁止编辑输入；有新修改、保存进行中、编辑器未就绪或缺少编辑授权时拒绝切换。
+    该指令不执行保存、不撤销授权，也不能代替保存回执；超时或断连时保留当前页面并提示失败。
+  </p>
+  <p>
+    宿主页面可以向授权 iframe 发送保存与对象定位指令。请在加载 iframe
+    前注册监听， 校验事件的 origin、source、fileId 和
+    grantId；重新签发后替换当前 grantId，忽略旧授权事件。 API Key 与
+    callbackToken 只保留在业务后端。
+  </p>
+  <div class="docs-code">
+    <div class="docs-code-head">JavaScript · 宿主发送指令</div>
+    <pre><code>const frame = document.querySelector('#nexus-ppt');
+const nexusOrigin = 'https://slides.example.com';
+// fileId 来自登记结果，grantId 来自本次授权的 id。
+function command(type, values) {
+  frame.contentWindow.postMessage({
+    source: 'presentation-host', type, fileId, grantId, values
+  }, nexusOrigin);
+}
+
+// 收到 ready 后，可保存当前可编辑文稿。
+frame.contentWindow.postMessage({
+  source: 'presentation-host', type: 'save', fileId, grantId,
+  requestId: crypto.randomUUID()
+}, nexusOrigin);</code></pre>
+  </div>
+  <p>
+    保存开始返回 <code>saving</code>；回写确认后返回 <code>saved</code>。引擎确认未修改且满足无待确认状态的条件时，也可跳过导出并返回 saved，此时版本和保存时间不变，详见 <a href="#collaboration">保存确认规则</a>。事件包含
+    <code>version</code> 和 <code>savedAt</code>。宿主可提供顶层字符串 <code>requestId</code>，成功事件原样返回；带 requestId 的并发请求会依次单独保存。失败事件不保证包含 requestId，宿主仍须处理当前保存失败。失败返回 <code>error</code>，
+    <code>stage: "save"</code>、<code>code</code> 和 <code>message</code>。
+    保存期间的新修改仍需再次保存；不要把
+    <code>modified: false</code> 当成回写成功。 只读或尚未就绪的编辑器分别返回
+    <code>EDITOR_READ_ONLY</code> 或
+    <code>EDITOR_NOT_READY</code>，不会静默忽略保存请求。
+  </p>
+  <p>
+    保存过程中也可能收到连接错误（<code>stage: "connection"</code>）或
+    <code>expired</code>。宿主应结束本次等待并显示“保存结果未确认”，核验业务版本或重连后确认，不能一直等待 saved，也不能把断连直接当作写入失败。
+    网络恢复后等待新的 <code>ready</code> 再发送操作。
+  </p>
+  <h3>对象配置与双向联动</h3>
+  <p>
+    对象定位仅用于 PPT。对象功能异步加载。收到 <code>objectLink</code> 事件且
+    <code>values.kind === "available"</code> 后发送配置；不要仅凭文稿的
+    <code>ready</code> 就认为对象功能已就绪。收到
+    <code>unavailable</code> 时应禁用对象联动并提示重新打开。
+  </p>
+  <div class="docs-code">
+    <div class="docs-code-head">JavaScript · 配置、定位与翻页</div>
+    <pre><code>command('objectLink', {
+  action: 'configure', enabled: true,
+  objects: [{
+    key: 'revenue-chart', name: 'Chart 1', label: '营收图表', number: 1, page: 2,
+    x: 0.2, y: 0.3, width: 0.5, height: 0.4
+  }]
+});
+// 等待 values.kind === 'ready' 后执行定位。
+command('objectLink', {action: 'locate', key: 'revenue-chart'});
+command('objectLink', {action: 'page', page: 1});</code></pre>
+  </div>
+  <p>
+    page 从 1 开始；x、y、width、height 按幻灯片尺寸归一化，与屏幕缩放无关。 key
+    在配置中必须唯一，number 为正整数，最多配置 2000 个对象。
+    name 为必填字符串，对应 PPTX 中的对象名称；同页名称唯一且引擎返回有效布局时，
+    使用实际渲染边界修正定位，避免表格文字撑高后编号错位。名称重复、未匹配或布局尚未返回时使用传入坐标。
+    定位会切换幻灯片并高亮对应区域；它不会改动 PPTX 内容。
+    编辑器中的编号点击，以及几何范围唯一匹配的原生对象选中，都会回传业务 key。
+    对象移动、缩放或幻灯片结构改变后，业务方需要更新坐标配置；这些坐标不是永久对象
+    ID。
+  </p>
+  <p>
+    configure 可设置 <code>selectionOnly: true</code>，在只读预览中使整个对象区域用于业务选择；
+    编辑状态下服务自动退回仅编号按钮接收点击，表格单元格和图形仍可原生编辑。
+    可用 <code>selected</code> 指定选中 key，
+    对象可提供 <code>color</code>，格式为 <code>hsl(210 70% 50%)</code>。
+  </p>
+  <div class="docs-table">
+    <table>
+      <thead>
+        <tr>
+          <th>values.kind</th>
+          <th>含义</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>available / unavailable</td>
+          <td>对象功能可用 / 加载失败</td>
+        </tr>
+        <tr>
+          <td>ready</td>
+          <td>本次配置已接收</td>
+        </tr>
+        <tr>
+          <td>selected</td>
+          <td>选中对象，包含 key 和 page</td>
+        </tr>
+        <tr>
+          <td>page</td>
+          <td>当前幻灯片变化，包含 page</td>
+        </tr>
+        <tr>
+          <td>missing</td>
+          <td>目标不存在、所在页无效或联动未启用，包含 key</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>宿主续期与重连</h3>
+  <p>
+    收到 <code>expiring</code> 后，由业务后端核验用户权限、文稿及 grantId 归属并调用<a href="#renewal">续期 API</a>。
+    宿主须处理网络异常和非成功响应，显示失败并提供有限重试；不要等待同一到期时间的下一次 expiring 才重试。
+    对暂时网络故障可在授权仍有效时重试，401/403 应修复登录或权限，SESSION_EXPIRED / SESSION_PAUSED 应重新签发。
+    不要在前端修改 expiresAt 模拟续期。
+  </p>
+  <p>
+    <code>renewed</code> 表示页面已取得新编辑凭据并发送更新指令，不是编辑器的确认回执。
+    后端续期成功但浏览器断网时，该事件可能延迟到恢复连接后；续期成功也不证明任何修改已经保存。
+    断连时保留“保存结果未确认”，重连后等待新的 <code>ready</code> 再操作，并核验持久化结果。
+    若授权已实际过期或撤销，旧凭据不能发起新的保存，由业务后端重新签发；新页面不会自动重放离线修改。
+  </p>
+  <p>
+    授权失效前已鉴权受理的回存可以跨过到期时间完成；旧页面可能已失去查询权限，无法收到最终保存确认。
+    业务后端应查询最新文件版本及回调幂等记录，再决定是否重试或使用恢复副本。
+  </p>
+  <h3 id="save-recovery">保存异常与恢复流程</h3>
+  <p>
+    文件回调失败时保留编辑器，宿主按错误类别处理。不要用其他参与者此前的版本或
+    <code>modified: false</code> 消除本次未确认状态。若编辑器显示原生错误弹窗，关闭后再继续输入；弹窗期间的按键不能当作已录入的修改。
+  </p>
+  <div class="docs-table">
+    <table>
+      <thead><tr><th>异常</th><th>处理与重试条件</th></tr></thead>
+      <tbody>
+        <tr><td><code>EXTERNAL_AUTH_REJECTED</code></td>
+          <td>业务文件接口拒绝读写授权（401/403）。由业务后端修复 callbackToken / 签名 URL 或重新授权；仅续期 grant 无效。确认文件接口恢复且编辑授权仍有效后再保存。</td></tr>
+        <tr><td><code>EXTERNAL_VERSION_CONFLICT</code></td>
+          <td>业务接口返回 409/412。保留恢复副本，与业务最新版本合并后条件写入，不能盲重试覆盖。</td></tr>
+        <tr><td><code>EXTERNAL_FILE_UNAVAILABLE</code> / <code>SAVE_UNCONFIRMED</code></td>
+          <td>接口故障、超时或结果未确认。先核验业务版本及幂等记录，排除已经写入但响应丢失；恢复连接后有限重试并等待新的 saved。</td></tr>
+        <tr><td><code>error</code>（stage: connection）/ <code>expired</code></td>
+          <td>结束保存等待，保留未确认提示；重连等 ready，或取得新授权。已受理的写入可能仍完成，不直接判定失败。</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    业务文件接口须先检查 <code>Idempotency-Key</code> 的已完成记录，再检查 <code>If-Match</code>，
+    让“已经写入但响应丢失”的重复请求返回原成功结果。真正冲突返回 409/412，不得绕过条件写入。
+  </p>
+  <ol>
+    <li>保留未确认提示，先由业务后端核验最新版本与回调记录；不要直接刷新丢弃编辑状态。</li>
+    <li>若存在恢复副本，使用仍有效的 <code>edit</code> 且 <code>allowDownload: true</code> 授权，
+      点击“下载恢复副本”或请求 <code>GET /api/v1/embed/recovery/download</code>（携带嵌入会话 Bearer token）。
+      授权过期先由业务后端重新授权；下载不会删除副本。</li>
+    <li>比较副本与业务最新版本并合并，协调结束其他有效编辑会话，再按最新版本条件写入。
+      如果发生冲突，重新比较；恢复副本不包含尚未送达服务端的离线输入。</li>
+    <li>业务文件在 nexus office 之外更新后，以原 externalId、最新 version 和 size 重新登记，再签发新授权打开。
+      版本、readUrl、writeUrl、callbackToken 或 versionPolicy 变更在有有效编辑会话（含暂时断线）时返回
+      <code>EXTERNAL_FILE_BUSY</code>；有未确认副本时返回 <code>EXTERNAL_RECOVERY_REQUIRED</code>。
+      允许变更后旧授权会撤销；打开前的同步流程见<a href="#external-refresh">外部版本同步</a>。</li>
+  </ol>
+  <p>
+    重新打开加载业务系统已保存版本，不会自动应用恢复副本。副本按内容独立保留 7 天，总预算 2 GiB；
+    空间不足时拒绝新的回存，不静默删除已有副本。成功保存只清理对应内容，下载提供最近尚未确认的副本。
+    新页面不会把历史保存错误重复报告为本次失败，但仍显示未确认恢复副本提示。
+  </p>
+</section>
